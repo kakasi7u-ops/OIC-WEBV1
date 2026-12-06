@@ -7,7 +7,6 @@ import { ABOUT_SERVICES, ABOUT_STORY_PARAGRAPHS } from '@/src/data/about';
 import { ArtImage } from '@/src/components/art/ArtImage';
 import { PataBorder } from '@/src/components/art/PataBorder';
 import { VisitSection } from '@/src/components/sections/VisitSection';
-import { ClosingStrip } from '@/src/components/sections/ClosingStrip';
 import { GalleryLinkButton } from '@/src/components/ui/GalleryButton';
 
 export const metadata: Metadata = {
@@ -173,7 +172,6 @@ export default function AboutPage() {
       )}
 
       <VisitSection />
-      <ClosingStrip />
     </>
   );
 }

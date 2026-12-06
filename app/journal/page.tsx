@@ -2,7 +2,6 @@ import { Suspense } from 'react';
 import type { Metadata } from 'next';
 import { posts } from '@/src/data/posts';
 import { JournalIndex } from '@/src/components/journal/JournalIndex';
-import { ClosingStrip } from '@/src/components/sections/ClosingStrip';
 
 export const metadata: Metadata = {
   title: 'Journal',
@@ -37,8 +36,6 @@ export default function JournalPage() {
           </Suspense>
         </div>
       </section>
-
-      <ClosingStrip />
     </>
   );
 }

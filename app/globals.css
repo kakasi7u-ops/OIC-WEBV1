@@ -190,3 +190,16 @@
     transform: translateY(105%);
   }
 }
+
+/* Seamless atmospheric footer wash using only natural Patachitra pigment tokens */
+.footer-atmosphere {
+  background: linear-gradient(
+    180deg,
+    var(--color-paper) 0%,
+    color-mix(in srgb, var(--color-paper) 62%, var(--color-forest)) 14%,
+    var(--color-forest) 28%,
+    color-mix(in srgb, var(--color-forest) 45%, var(--color-ink)) 66%,
+    var(--color-ink) 100%
+  );
+}
+

@@ -7,16 +7,16 @@ import {
 } from './enquiry';
 
 test('mapQueryTypeToEnquiryType resolves URL query aliases cleanly', () => {
+  assert.equal(mapQueryTypeToEnquiryType(null), 'Buy an artwork');
   assert.equal(mapQueryTypeToEnquiryType('commission'), 'Commission a piece');
-  assert.equal(mapQueryTypeToEnquiryType('visit'), 'Visit the gallery');
   assert.equal(mapQueryTypeToEnquiryType('gifting'), 'Corporate gifting');
-  assert.equal(mapQueryTypeToEnquiryType('buy'), 'Buy an artwork');
-  assert.equal(mapQueryTypeToEnquiryType(undefined), 'Buy an artwork');
+  assert.equal(mapQueryTypeToEnquiryType('visit'), 'Visit the gallery');
+  assert.equal(mapQueryTypeToEnquiryType('unknown'), 'Buy an artwork');
 });
 
 test('enquirySchema requires name, consent, and at least one of phone or email', () => {
   const missingContact = enquirySchema.safeParse({
-    name: 'Ananya Das',
+    name: 'Ananya Mohanty',
     phone: '',
     email: '',
     enquiryType: 'Buy an artwork',
@@ -27,90 +27,83 @@ test('enquirySchema requires name, consent, and at least one of phone or email',
   });
   assert.equal(missingContact.success, false);
 
-  const phoneOnly = enquirySchema.safeParse({
-    name: 'Ananya Das',
+  const validPhoneOnly = enquirySchema.safeParse({
+    name: 'Ananya Mohanty',
     phone: '+91 98765 43210',
     email: '',
-    enquiryType: 'Buy an artwork',
-    artwork: 'Shri Jagannath Trinity',
-    message: 'Interested in dimensions and framing.',
-    consent: true,
-    website: '',
-  });
-  assert.equal(phoneOnly.success, true);
-
-  const emailOnly = enquirySchema.safeParse({
-    name: 'Ananya Das',
-    phone: '',
-    email: 'ananya@example.com',
     enquiryType: 'Commission a piece',
     artwork: '',
-    message: '',
+    message: 'Looking for a vertical scroll for our foyer.',
     consent: true,
     website: '',
   });
-  assert.equal(emailOnly.success, true);
+  assert.equal(validPhoneOnly.success, true);
 
-  const noConsent = enquirySchema.safeParse({
-    name: 'Ananya Das',
+  const missingConsent = enquirySchema.safeParse({
+    name: 'Ananya Mohanty',
     phone: '',
-    email: 'ananya@example.com',
-    enquiryType: 'Buy an artwork',
+    email: 'collector@example.com',
+    enquiryType: 'Visit the gallery',
     artwork: '',
     message: '',
     consent: false,
     website: '',
   });
-  assert.equal(noConsent.success, false);
+  assert.equal(missingConsent.success, false);
 });
 
-test('submitEnquiry blocks honeypot, routes WhatsApp/mailto when configured, and returns unavailable when null', async () => {
-  const validPayload = {
-    name: 'Rohan Patnaik',
-    phone: '',
+test('submitEnquiry blocks honeypot, persists via POST /api/enquiries, and never fakes success on failure', async () => {
+  const basePayload = {
+    name: 'Rohan Das',
+    phone: '+91 98765 43210',
     email: 'rohan@example.com',
     enquiryType: 'Buy an artwork' as const,
-    artwork: 'Shri Jagannath Trinity',
-    message: 'Could you share price and availability?',
+    artwork: 'Tree of Life',
+    message: 'Is this available unframed?',
     consent: true,
     website: '',
   };
 
-  const botResult = await submitEnquiry({
-    ...validPayload,
-    website: 'https://spam.invalid',
-  });
-  assert.deepEqual(botResult, { status: 'blocked', reason: 'honeypot' });
+  let fetchCalls = 0;
+  const mockFetchSuccess = (async () => {
+    fetchCalls += 1;
+    return new Response(
+      JSON.stringify({ saved: true, id: 'enq-123', emailNotified: false }),
+      { status: 201, headers: { 'Content-Type': 'application/json' } }
+    );
+  }) as unknown as typeof fetch;
 
-  const unavailable = await submitEnquiry(validPayload, {
-    name: 'Gallery OCI',
-    whatsapp: null,
-    email: null,
-  });
-  assert.equal(unavailable.status, 'unavailable');
-  if (unavailable.status === 'unavailable') {
-    assert.ok(unavailable.summary.includes('Shri Jagannath Trinity'));
-  }
+  // Honeypot blocks without calling backend
+  const honeypotResult = await submitEnquiry(
+    { ...basePayload, website: 'https://spam.example' },
+    { fetchImpl: mockFetchSuccess }
+  );
+  assert.deepEqual(honeypotResult, { status: 'blocked', reason: 'honeypot' });
+  assert.equal(fetchCalls, 0);
 
-  const viaWhatsApp = await submitEnquiry(validPayload, {
-    name: 'Gallery OCI',
-    whatsapp: '+91 98765 43210',
-    email: 'hello@galleryoci.in',
+  // Real 201 saved response returns status === 'saved'
+  const savedResult = await submitEnquiry(basePayload, {
+    config: { name: 'Gallery OCI', whatsapp: null, email: null },
+    fetchImpl: mockFetchSuccess,
   });
-  assert.equal(viaWhatsApp.status, 'handoff');
-  if (viaWhatsApp.status === 'handoff') {
-    assert.equal(viaWhatsApp.channel, 'whatsapp');
-    assert.ok(viaWhatsApp.url.startsWith('https://wa.me/919876543210?text='));
+  assert.equal(savedResult.status, 'saved');
+  if (savedResult.status === 'saved') {
+    assert.equal(savedResult.id, 'enq-123');
+    assert.equal(savedResult.emailNotified, false);
+    assert.equal(savedResult.whatsappUrl, null);
   }
+  assert.equal(fetchCalls, 1);
 
-  const viaMailto = await submitEnquiry(validPayload, {
-    name: 'Gallery OCI',
-    whatsapp: null,
-    email: 'hello@galleryoci.in',
+  // Server 500 error MUST NOT return saved
+  const mockFetchFailure = (async () => {
+    return new Response(
+      JSON.stringify({ saved: false, error: 'Database unavailable' }),
+      { status: 500, headers: { 'Content-Type': 'application/json' } }
+    );
+  }) as unknown as typeof fetch;
+
+  const failedResult = await submitEnquiry(basePayload, {
+    fetchImpl: mockFetchFailure,
   });
-  assert.equal(viaMailto.status, 'handoff');
-  if (viaMailto.status === 'handoff') {
-    assert.equal(viaMailto.channel, 'mailto');
-    assert.ok(viaMailto.url.startsWith('mailto:hello@galleryoci.in?subject='));
-  }
+  assert.equal(failedResult.status, 'error');
 });

@@ -32,6 +32,7 @@ export function EnquiryForm({
   const {
     register,
     handleSubmit,
+    reset,
     formState: { errors, isSubmitting },
   } = useForm<EnquiryFormValues>({
     resolver: zodResolver(enquirySchema),
@@ -64,8 +65,23 @@ export function EnquiryForm({
     }
   };
 
-  if (result && result.status === 'handoff') {
-    const isWhatsApp = result.channel === 'whatsapp';
+  const handleReset = () => {
+    setResult(null);
+    setCopied(false);
+    reset({
+      name: '',
+      phone: '',
+      email: '',
+      enquiryType: defaultEnquiryType,
+      artwork: defaultArtwork,
+      message: '',
+      consent: false,
+      website: '',
+    });
+  };
+
+  // Success state is rendered ONLY when PostgreSQL actually persisted the enquiry
+  if (result && result.status === 'saved') {
     return (
       <div
         role="status"
@@ -73,16 +89,13 @@ export function EnquiryForm({
         className="rounded-[2px] border border-hairline bg-paper-deep p-6 space-y-5"
       >
         <div>
-          <p className="gallery-label text-ink-soft">Ready to send</p>
+          <p className="gallery-label text-ink-soft">Enquiry recorded</p>
           <h3 className="mt-2 font-serif text-2xl font-normal text-ink">
-            {isWhatsApp
-              ? 'Continue your enquiry on WhatsApp'
-              : 'Send your enquiry by email'}
+            Thank you — your enquiry has been received
           </h3>
           <p className="mt-2 text-sm text-ink-soft leading-relaxed">
-            Your message has been prepared below. Select the button to open{' '}
-            {isWhatsApp ? 'WhatsApp' : 'your email app'} and send it directly to
-            the gallery.
+            Gallery OCI has received your note and will respond using the
+            contact details you shared.
           </p>
         </div>
 
@@ -91,15 +104,17 @@ export function EnquiryForm({
         </pre>
 
         <div className="flex flex-wrap items-center gap-3">
-          <a
-            href={result.url}
-            target={isWhatsApp ? '_blank' : undefined}
-            rel={isWhatsApp ? 'noopener noreferrer' : undefined}
-            className="inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-2.5 rounded-[2px] bg-vermilion text-paper text-sm font-medium hover:bg-ink transition-colors whitespace-nowrap"
-          >
-            {isWhatsApp ? 'Open WhatsApp' : 'Open email app'}
-            <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-          </a>
+          {result.whatsappUrl && (
+            <a
+              href={result.whatsappUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-2.5 rounded-[2px] bg-vermilion text-paper text-sm font-medium hover:bg-ink transition-colors whitespace-nowrap"
+            >
+              Continue on WhatsApp
+              <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+            </a>
+          )}
 
           <button
             type="button"
@@ -114,71 +129,17 @@ export function EnquiryForm({
             ) : (
               <>
                 <Copy className="h-4 w-4" aria-hidden="true" />
-                Copy message
+                Copy note
               </>
             )}
           </button>
 
           <button
             type="button"
-            onClick={() => setResult(null)}
+            onClick={handleReset}
             className="inline-flex items-center min-h-[44px] px-2 text-sm text-ink-soft hover:text-ink underline underline-offset-4 cursor-pointer"
           >
-            Edit enquiry
-          </button>
-        </div>
-      </div>
-    );
-  }
-
-  if (result && result.status === 'unavailable') {
-    return (
-      <div
-        role="status"
-        aria-live="polite"
-        className="rounded-[2px] border border-hairline bg-paper-deep p-6 space-y-5"
-      >
-        <div>
-          <p className="gallery-label text-ink-soft">Direct channels pending</p>
-          <h3 className="mt-2 font-serif text-2xl font-normal text-ink">
-            Contact details coming soon
-          </h3>
-          <p className="mt-2 text-sm text-ink-soft leading-relaxed">
-            Your enquiry has not been sent yet because Gallery OCI’s direct
-            WhatsApp and email contact details are still being finalised. You
-            can copy your formatted note below to keep it ready.
-          </p>
-        </div>
-
-        <pre className="whitespace-pre-wrap rounded-[2px] border border-hairline bg-paper p-4 font-sans text-xs leading-relaxed text-ink">
-          {result.summary}
-        </pre>
-
-        <div className="flex flex-wrap items-center gap-3">
-          <button
-            type="button"
-            onClick={() => handleCopy(result.summary)}
-            className="inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-2.5 rounded-[2px] bg-ink text-paper text-sm font-medium hover:bg-vermilion transition-colors cursor-pointer whitespace-nowrap"
-          >
-            {copied ? (
-              <>
-                <Check className="h-4 w-4" aria-hidden="true" />
-                Copied note
-              </>
-            ) : (
-              <>
-                <Copy className="h-4 w-4" aria-hidden="true" />
-                Copy enquiry note
-              </>
-            )}
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setResult(null)}
-            className="inline-flex items-center min-h-[44px] px-3 text-sm text-ink-soft hover:text-ink underline underline-offset-4 cursor-pointer"
-          >
-            Edit enquiry
+            Send another enquiry
           </button>
         </div>
       </div>
@@ -389,6 +350,32 @@ export function EnquiryForm({
         )}
       </div>
 
+      {result && result.status === 'error' && (
+        <div
+          role="alert"
+          className="rounded-[2px] border border-vermilion/40 bg-paper-deep p-4 space-y-3"
+        >
+          <p className="text-sm text-vermilion">{result.message}</p>
+          <button
+            type="button"
+            onClick={() => handleCopy(result.summary)}
+            className="inline-flex items-center gap-2 min-h-[40px] px-3.5 py-1.5 rounded-[2px] border border-hairline bg-paper text-xs text-ink hover:border-ink transition-colors cursor-pointer"
+          >
+            {copied ? (
+              <>
+                <Check className="h-3.5 w-3.5 text-vermilion" aria-hidden="true" />
+                Copied note
+              </>
+            ) : (
+              <>
+                <Copy className="h-3.5 w-3.5" aria-hidden="true" />
+                Copy enquiry note
+              </>
+            )}
+          </button>
+        </div>
+      )}
+
       {result && result.status === 'blocked' && (
         <p role="alert" className="text-xs text-vermilion">
           Your submission could not be processed. Please review the form and try
@@ -402,7 +389,7 @@ export function EnquiryForm({
           disabled={isSubmitting}
           className="w-full sm:w-auto inline-flex items-center justify-center min-h-[46px] px-7 py-2.5 rounded-[2px] bg-vermilion text-paper text-sm font-medium tracking-[0.03em] hover:bg-ink disabled:opacity-60 transition-colors cursor-pointer whitespace-nowrap"
         >
-          {isSubmitting ? 'Preparing enquiry…' : 'Send enquiry'}
+          {isSubmitting ? 'Sending enquiry…' : 'Send enquiry'}
         </button>
       </div>
     </form>

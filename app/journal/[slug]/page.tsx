@@ -13,7 +13,6 @@ import {
 import { ArtImage } from '@/src/components/art/ArtImage';
 import { PataBorder } from '@/src/components/art/PataBorder';
 import { JournalShareBar } from '@/src/components/journal/JournalShareBar';
-import { ClosingStrip } from '@/src/components/sections/ClosingStrip';
 
 interface JournalPostPageProps {
   params: Promise<{ slug: string }>;
@@ -197,8 +196,6 @@ export default async function JournalPostPage({
           )}
         </div>
       </article>
-
-      <ClosingStrip />
     </>
   );
 }

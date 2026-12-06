@@ -91,13 +91,15 @@ export type ValidatedEnquiry = z.output<typeof enquirySchema>;
 
 export type SubmitEnquiryResult =
   | {
-      status: 'handoff';
-      channel: 'whatsapp' | 'mailto';
-      url: string;
+      status: 'saved';
+      id: string;
+      emailNotified: boolean;
       summary: string;
+      whatsappUrl: string | null;
     }
   | {
-      status: 'unavailable';
+      status: 'error';
+      message: string;
       summary: string;
     }
   | {
@@ -119,16 +121,23 @@ export function composeEnquiryMessage(data: ValidatedEnquiry): string {
   return lines.join('\n');
 }
 
+export interface SubmitEnquiryOptions {
+  config?: Pick<SiteConfig, 'name' | 'whatsapp' | 'email'>;
+  fetchImpl?: typeof fetch;
+}
+
 /**
  * Single enquiry submission entry point across the entire site.
- * Phases 1–3: composes a WhatsApp handoff if configured, else mailto if configured,
- * else returns an honest "unavailable" state so UI never fabricates a sent confirmation.
- * Phase 4 will upgrade this function to persist enquiries and notify the gallery.
+ * Validates input, blocks honeypot triggers, persists to PostgreSQL via
+ * POST /api/enquiries, and ONLY returns status === 'saved' when persistence succeeds.
  */
 export async function submitEnquiry(
   raw: EnquiryFormValues,
-  config: Pick<SiteConfig, 'name' | 'whatsapp' | 'email'> = siteConfig
+  options: SubmitEnquiryOptions = {}
 ): Promise<SubmitEnquiryResult> {
+  const config = options.config ?? siteConfig;
+  const fetchImpl = options.fetchImpl ?? fetch;
+
   const parsed = enquirySchema.safeParse(raw);
   if (!parsed.success) {
     return { status: 'blocked', reason: 'validation' };
@@ -136,40 +145,51 @@ export async function submitEnquiry(
 
   const data = parsed.data;
 
-  // Reject automated submissions that fill the hidden honeypot field
   if (data.website && data.website.trim().length > 0) {
     return { status: 'blocked', reason: 'honeypot' };
   }
 
   const summary = composeEnquiryMessage(data);
 
-  const whatsappUrl = buildWhatsAppUrl(config.whatsapp, summary);
-  if (whatsappUrl) {
+  try {
+    const response = await fetchImpl('/api/enquiries', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data),
+    });
+
+    const payload = (await response.json().catch(() => null)) as
+      | {
+          saved?: boolean;
+          id?: string;
+          emailNotified?: boolean;
+          error?: string;
+        }
+      | null;
+
+    if (response.ok && payload?.saved === true && typeof payload.id === 'string') {
+      return {
+        status: 'saved',
+        id: payload.id,
+        emailNotified: Boolean(payload.emailNotified),
+        summary,
+        whatsappUrl: buildWhatsAppUrl(config.whatsapp, summary),
+      };
+    }
+
     return {
-      status: 'handoff',
-      channel: 'whatsapp',
-      url: whatsappUrl,
+      status: 'error',
+      message:
+        payload?.error ||
+        'We could not save your enquiry right now. Please try again shortly.',
+      summary,
+    };
+  } catch {
+    return {
+      status: 'error',
+      message:
+        'A connection issue prevented your enquiry from being saved. Please try again.',
       summary,
     };
   }
-
-  if (config.email) {
-    const subject = data.artwork
-      ? `${data.enquiryType}: ${data.artwork} — ${config.name}`
-      : `${data.enquiryType} — ${config.name}`;
-    const mailtoUrl = `mailto:${config.email}?subject=${encodeURIComponent(
-      subject
-    )}&body=${encodeURIComponent(summary)}`;
-    return {
-      status: 'handoff',
-      channel: 'mailto',
-      url: mailtoUrl,
-      summary,
-    };
-  }
-
-  return {
-    status: 'unavailable',
-    summary,
-  };
 }

@@ -5,7 +5,7 @@ import { siteConfig } from '@/src/config/site';
 import { categories } from '@/src/data/categories';
 import { PataBorder } from '@/src/components/art/PataBorder';
 import { PatachitraScrollUnroll } from '@/src/components/sections/PatachitraScrollUnroll';
-import { ClosingStrip } from '@/src/components/sections/ClosingStrip';
+import { VisitSection } from '@/src/components/sections/VisitSection';
 import { GalleryLinkButton } from '@/src/components/ui/GalleryButton';
 
 export const metadata: Metadata = {
@@ -221,7 +221,7 @@ export default function PatachitraPage() {
         </div>
       </section>
 
-      <ClosingStrip />
+      <VisitSection />
     </>
   );
 }

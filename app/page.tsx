@@ -15,7 +15,6 @@ import { CraftProcessSection } from '@/src/components/sections/CraftProcessSecti
 import { CommissionsBand } from '@/src/components/sections/CommissionsBand';
 import { LatestJournalSection } from '@/src/components/sections/LatestJournalSection';
 import { VisitSection } from '@/src/components/sections/VisitSection';
-import { ClosingStrip } from '@/src/components/sections/ClosingStrip';
 
 export const metadata: Metadata = {
   title: `${siteConfig.name} — Traditional Patachitra Art Gallery`,
@@ -43,7 +42,6 @@ export default function HomePage() {
       <CommissionsBand />
       <LatestJournalSection posts={posts} />
       <VisitSection />
-      <ClosingStrip />
     </>
   );
 }
