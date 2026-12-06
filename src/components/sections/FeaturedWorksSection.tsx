@@ -1,0 +1,86 @@
+'use client';
+
+import Link from 'next/link';
+import { ArrowRight } from 'lucide-react';
+import type { Artwork } from '@/src/data/artworks';
+import { ArtworkCard } from '@/src/components/art/ArtworkCard';
+
+interface FeaturedWorksSectionProps {
+  artworks: Artwork[];
+}
+
+export function FeaturedWorksSection({ artworks }: FeaturedWorksSectionProps) {
+  const [first, second, third, fourth] = artworks;
+
+  return (
+    <section
+      aria-labelledby="featured-works-heading"
+      className="gallery-section border-t border-hairline"
+    >
+      <div className="gallery-container">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-12 lg:mb-16">
+          <div>
+            <p className="gallery-label text-ink-soft">Selected works</p>
+            <h2 id="featured-works-heading" className="gallery-h2 mt-3 text-ink">
+              On the gallery wall
+            </h2>
+          </div>
+
+          <Link
+            href="/artworks"
+            className="inline-flex items-center gap-2 min-h-[44px] text-sm font-medium text-ink border-b border-hairline hover:border-vermilion hover:text-vermilion transition-colors self-start sm:self-auto whitespace-nowrap shrink-0"
+          >
+            All artworks
+            <ArrowRight className="h-4 w-4" aria-hidden="true" />
+          </Link>
+        </div>
+
+        {/* Desktop (>= 1024px): Deliberate asymmetric editorial composition */}
+        <div className="hidden lg:grid lg:grid-cols-12 gap-x-10 xl:gap-x-14 gap-y-20 items-start">
+          {first && (
+            <div className="col-span-7">
+              <ArtworkCard artwork={first} index={0} />
+            </div>
+          )}
+          {second && (
+            <div className="col-span-5 mt-16">
+              <ArtworkCard artwork={second} index={1} />
+            </div>
+          )}
+          {third && (
+            <div className="col-span-5">
+              <ArtworkCard artwork={third} index={2} />
+            </div>
+          )}
+          {fourth && (
+            <div className="col-span-7 mt-12">
+              <ArtworkCard artwork={fourth} index={3} />
+            </div>
+          )}
+        </div>
+
+        {/* Mobile/Tablet (< 1024px): Horizontally scrollable/draggable card row */}
+        <div className="lg:hidden">
+          <div
+            role="region"
+            aria-label="Featured artworks carousel"
+            tabIndex={0}
+            className="flex gap-5 overflow-x-auto snap-x snap-mandatory no-scrollbar -mx-5 px-5 sm:-mx-8 sm:px-8 pb-2"
+          >
+            {artworks.map((piece, idx) => (
+              <div
+                key={piece.slug}
+                className="w-[80vw] max-w-[340px] sm:w-[340px] shrink-0 snap-start"
+              >
+                <ArtworkCard artwork={piece} index={idx} />
+              </div>
+            ))}
+          </div>
+          <p className="mt-4 text-xs text-ink-soft">
+            Swipe across to view featured paintings
+          </p>
+        </div>
+      </div>
+    </section>
+  );
+}

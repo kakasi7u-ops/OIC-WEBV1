@@ -1,0 +1,6 @@
+{
+  "name": "Gallery OCI",
+  "description": "Traditional Patachitra art gallery in Bhubaneswar, Odisha — hand-painted cloth scrolls created with natural and mineral pigments.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,175 @@
+'use client';
+
+import Link from 'next/link';
+import { useRef } from 'react';
+import {
+  motion,
+  useScroll,
+  useTransform,
+} from 'motion/react';
+import { ArrowRight } from 'lucide-react';
+import type { Artwork } from '@/src/data/artworks';
+import { formatDimensionsCm, formatPrice } from '@/src/lib/gallery';
+import { EASE_GALLERY } from '@/src/lib/motion';
+import { usePrefersReducedMotion } from '@/src/lib/usePrefersReducedMotion';
+import { ArtImage } from '@/src/components/art/ArtImage';
+import { PataBorder } from '@/src/components/art/PataBorder';
+import { GalleryLinkButton } from '@/src/components/ui/GalleryButton';
+
+interface HeroSectionProps {
+  artwork: Artwork;
+}
+
+const HEADLINE_LINES = ['Stories ', 'painted ', 'on cloth.'] as const;
+
+export function HeroSection({ artwork }: HeroSectionProps) {
+  const prefersReducedMotion = usePrefersReducedMotion();
+  const sectionRef = useRef<HTMLElement>(null);
+
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: ['start start', 'end start'],
+  });
+
+  // Subtle parallax capped at <= 6%
+  const artworkY = useTransform(scrollYProgress, [0, 1], ['0%', '5.5%']);
+
+  const heroImage = artwork.images[0];
+  const dimensions = formatDimensionsCm(artwork.dimensionsCm);
+
+  return (
+    <section
+      ref={sectionRef}
+      aria-labelledby="hero-heading"
+      className="min-h-svh flex items-center pt-24 pb-16 sm:pt-28 lg:pt-32 lg:pb-24"
+    >
+      <div className="gallery-container">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-10 xl:gap-14 items-center">
+          {/* Left 5 columns: Editorial copy & primary action */}
+          <div className="lg:col-span-5 flex flex-col items-start">
+            <motion.p
+              initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6, ease: EASE_GALLERY }}
+              className="gallery-label text-ink-soft"
+            >
+              PATACHITRA · BHUBANESWAR
+            </motion.p>
+
+            <h1 id="hero-heading" className="gallery-h1 mt-5 text-ink">
+              {HEADLINE_LINES.map((line, idx) => (
+                <span key={line} className="block overflow-hidden pb-[0.06em]">
+                  <motion.span
+                    className="block"
+                    initial={
+                      prefersReducedMotion ? { opacity: 1 } : { y: '105%' }
+                    }
+                    animate={prefersReducedMotion ? { opacity: 1 } : { y: '0%' }}
+                    transition={{
+                      duration: 0.85,
+                      delay: prefersReducedMotion ? 0 : 0.06 + idx * 0.06,
+                      ease: EASE_GALLERY,
+                    }}
+                  >
+                    {line}
+                  </motion.span>
+                </span>
+              ))}
+            </h1>
+
+            <motion.p
+              initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{
+                duration: 0.7,
+                delay: prefersReducedMotion ? 0 : 0.2,
+                ease: EASE_GALLERY,
+              }}
+              className="mt-6 max-w-[44ch] text-ink-soft"
+            >
+              Gallery OCI is a Bhubaneswar gallery of traditional Patachitra,
+              each painting carrying a story from Odisha’s temples and epics.
+            </motion.p>
+
+            <motion.div
+              initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{
+                duration: 0.7,
+                delay: prefersReducedMotion ? 0 : 0.28,
+                ease: EASE_GALLERY,
+              }}
+              className="mt-9 flex flex-wrap items-center gap-x-7 gap-y-4"
+            >
+              <GalleryLinkButton href="/artworks" variant="primary">
+                View artworks
+              </GalleryLinkButton>
+
+              <GalleryLinkButton href="/contact" variant="ghost">
+                Visit the gallery
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </GalleryLinkButton>
+            </motion.div>
+          </div>
+
+          {/* Right 7 columns: Featured artwork on archival mat framed by PataBorder */}
+          <div className="lg:col-span-7 lg:pl-4 xl:pl-8">
+            <motion.div
+              style={prefersReducedMotion ? undefined : { y: artworkY }}
+              initial={
+                prefersReducedMotion
+                  ? { opacity: 1 }
+                  : { opacity: 0, clipPath: 'inset(0% 0% 8% 0%)' }
+              }
+              animate={
+                prefersReducedMotion
+                  ? { opacity: 1 }
+                  : { opacity: 1, clipPath: 'inset(0% 0% 0% 0%)' }
+              }
+              transition={{
+                duration: 0.9,
+                delay: prefersReducedMotion ? 0 : 0.12,
+                ease: EASE_GALLERY,
+              }}
+              className="w-full max-w-[490px] lg:ml-auto"
+            >
+              <Link
+                href={`/artworks/${artwork.slug}`}
+                className="group block focus-visible:outline-none"
+                aria-label={`Featured artwork: ${artwork.title}, ${dimensions}`}
+              >
+                <PataBorder variant="frame" prominent className="bg-paper">
+                  <div className="bg-paper-deep p-4 sm:p-6 lg:p-7">
+                    <ArtImage
+                      src={heroImage.src}
+                      alt={heroImage.alt}
+                      w={heroImage.w}
+                      h={heroImage.h}
+                      seed={artwork.slug}
+                      dimensionsLabel={dimensions}
+                      priority
+                    />
+                  </div>
+                </PataBorder>
+
+                {/* Museum caption plate */}
+                <div className="mt-4 pt-3 border-t border-hairline flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-1.5 sm:gap-6">
+                  <div>
+                    <p className="font-serif text-lg sm:text-xl font-normal text-ink group-hover:text-vermilion transition-colors duration-300">
+                      {artwork.title}
+                    </p>
+                    <p className="text-sm text-ink-soft">{artwork.medium}</p>
+                  </div>
+                  <div className="text-xs text-ink-soft sm:text-right shrink-0 tabular-nums">
+                    <p>{dimensions}</p>
+                    <p className="mt-0.5">{formatPrice(artwork.price)}</p>
+                  </div>
+                </div>
+              </Link>
+            </motion.div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}

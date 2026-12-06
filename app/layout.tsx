@@ -1,0 +1,78 @@
+import type { Metadata } from 'next';
+import { Fraunces, Instrument_Sans, Noto_Sans_Oriya } from 'next/font/google';
+import { siteConfig } from '@/src/config/site';
+import { SmoothScrollProvider } from '@/src/components/layout/SmoothScrollProvider';
+import { Navigation } from '@/src/components/layout/Navigation';
+import { PageTransition } from '@/src/components/layout/PageTransition';
+import { Footer } from '@/src/components/layout/Footer';
+import './globals.css';
+
+const fraunces = Fraunces({
+  subsets: ['latin'],
+  weight: ['300', '400'],
+  display: 'swap',
+  preload: true,
+  variable: '--font-fraunces',
+});
+
+const instrumentSans = Instrument_Sans({
+  subsets: ['latin'],
+  weight: ['400', '500'],
+  display: 'swap',
+  preload: false,
+  variable: '--font-instrument-sans',
+});
+
+const notoSansOriya = Noto_Sans_Oriya({
+  subsets: ['oriya'],
+  weight: ['400'],
+  display: 'swap',
+  preload: false,
+  variable: '--font-noto-sans-oriya',
+});
+
+const PAGE_TITLE = `${siteConfig.name} — Traditional Patachitra Art Gallery`;
+const PAGE_DESC =
+  'Gallery OCI in Bhubaneswar, Odisha presents traditional Patachitra cloth paintings created with natural and mineral pigments.';
+
+export const metadata: Metadata = {
+  title: {
+    default: PAGE_TITLE,
+    template: `%s | ${siteConfig.name}`,
+  },
+  description: PAGE_DESC,
+  openGraph: {
+    title: PAGE_TITLE,
+    description: PAGE_DESC,
+    type: 'website',
+    siteName: siteConfig.name,
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: PAGE_TITLE,
+    description: PAGE_DESC,
+  },
+};
+
+export default function RootLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  return (
+    <html
+      lang="en"
+      className={`${fraunces.variable} ${instrumentSans.variable} ${notoSansOriya.variable}`}
+    >
+      <body suppressHydrationWarning className="bg-paper text-ink antialiased">
+        <SmoothScrollProvider>
+          <Navigation />
+          <main id="main-content" tabIndex={-1} className="focus:outline-none">
+            <PageTransition>{children}</PageTransition>
+          </main>
+          <Footer />
+        </SmoothScrollProvider>
+      </body>
+    </html>
+  );
+}

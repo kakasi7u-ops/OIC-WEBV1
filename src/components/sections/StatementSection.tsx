@@ -1,0 +1,81 @@
+'use client';
+
+import { useRef } from 'react';
+import {
+  motion,
+  useScroll,
+  useTransform,
+  type MotionValue,
+} from 'motion/react';
+import { usePrefersReducedMotion } from '@/src/lib/usePrefersReducedMotion';
+import { PataBorder } from '@/src/components/art/PataBorder';
+
+const STATEMENT_TEXT =
+  'Patachitra is painted on prepared cloth with natural colours and a steady brush: Jagannath, Krishna and the epics, told in bold line and colour. At Gallery OCI we bring these paintings to you the way they are meant to be seen, up close, with their story.';
+
+const WORDS = STATEMENT_TEXT.split(' ');
+
+function RevealWord({
+  word,
+  index,
+  total,
+  progress,
+  reduced,
+}: {
+  word: string;
+  index: number;
+  total: number;
+  progress: MotionValue<number>;
+  reduced: boolean;
+}) {
+  const start = (index / total) * 0.72;
+  const end = Math.min(1, start + 0.18);
+  const animatedOpacity = useTransform(progress, [start, end], [0.22, 1]);
+
+  return (
+    <motion.span
+      style={{ opacity: reduced ? 1 : animatedOpacity }}
+      className="inline-block mr-[0.26em]"
+    >
+      {word}
+    </motion.span>
+  );
+}
+
+export function StatementSection() {
+  const prefersReducedMotion = usePrefersReducedMotion();
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  const { scrollYProgress } = useScroll({
+    target: containerRef,
+    offset: ['start 85%', 'end 52%'],
+  });
+
+  return (
+    <section
+      aria-label="Gallery statement"
+      className="gallery-section bg-paper"
+    >
+      <div className="gallery-container">
+        <PataBorder variant="divider" className="mb-14 lg:mb-20" />
+
+        <div ref={containerRef} className="grid grid-cols-1 lg:grid-cols-12">
+          <div className="lg:col-span-10 lg:col-start-2">
+            <p className="font-serif font-light text-[clamp(1.625rem,1.05rem+2.25vw,2.875rem)] leading-[1.28] tracking-[-0.015em] text-ink">
+              {WORDS.map((word, idx) => (
+                <RevealWord
+                  key={`${word}-${idx}`}
+                  word={word}
+                  index={idx}
+                  total={WORDS.length}
+                  progress={scrollYProgress}
+                  reduced={prefersReducedMotion}
+                />
+              ))}
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
