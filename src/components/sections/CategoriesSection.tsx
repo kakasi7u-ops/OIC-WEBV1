@@ -82,6 +82,15 @@ export function CategoriesSection({
           <ul className="border-t border-hairline divide-y divide-hairline">
             {categories.map((cat) => {
               const isActive = activeSlug === cat.slug;
+              const rep = getRepresentativeArtworkForCategory(artworks, cat.slug);
+              const repIndex = rep
+                ? artworks.findIndex((a) => a.slug === rep.slug)
+                : -1;
+              const accessionNo =
+                repIndex >= 0
+                  ? `No. ${String(repIndex + 1).padStart(3, '0')}`
+                  : `No. 0${cat.index}`;
+
               return (
                 <li key={cat.slug}>
                   <Link
@@ -89,15 +98,15 @@ export function CategoriesSection({
                     onPointerEnter={() => setActiveSlug(cat.slug)}
                     onFocus={() => setActiveSlug(cat.slug)}
                     onBlur={() => setActiveSlug(null)}
-                    className="group flex flex-col lg:flex-row lg:items-baseline justify-between gap-2 lg:gap-8 py-6 lg:py-8 min-h-[68px] transition-colors"
+                    className="group grid grid-cols-1 lg:grid-cols-12 lg:items-baseline gap-3 lg:gap-6 py-6 lg:py-8 min-h-[72px] transition-colors"
                   >
-                    <div className="flex items-baseline gap-4 sm:gap-7">
-                      <span className="text-xs font-medium tracking-[0.14em] text-ink-soft tabular-nums shrink-0">
+                    <div className="lg:col-span-5 flex items-baseline gap-4 sm:gap-6">
+                      <span className="gallery-label text-ink-soft tabular-nums shrink-0">
                         {cat.index}
                       </span>
                       <span
                         className={cn(
-                          'font-serif font-light text-[clamp(1.75rem,1.2rem+2.2vw,3.125rem)] leading-[1.08] tracking-[-0.015em] transition-colors duration-300',
+                          'font-serif font-light text-[clamp(1.75rem,1.2rem+2vw,2.75rem)] leading-[1.08] tracking-[-0.015em] transition-colors duration-300',
                           isActive
                             ? 'text-vermilion'
                             : 'text-ink group-hover:text-vermilion'
@@ -107,8 +116,28 @@ export function CategoriesSection({
                       </span>
                     </div>
 
-                    <div className="flex items-center justify-between lg:justify-end gap-6 pl-8 sm:pl-12 lg:pl-0 lg:max-w-[38ch]">
-                      <p className="text-sm text-ink-soft leading-snug lg:text-right">
+                    {/* Dense museum specimen ledger column */}
+                    {rep && (
+                      <div className="lg:col-span-3 pl-8 sm:pl-10 lg:pl-0 flex flex-wrap lg:flex-col gap-x-3 gap-y-0.5 text-xs text-ink-soft tabular-nums">
+                        <span className="gallery-label text-ink-soft/80">
+                          {accessionNo} · {formatDimensionsCm(rep.dimensionsCm)}
+                        </span>
+                        <span className="truncate">{rep.medium}</span>
+                        <span
+                          className={cn(
+                            'capitalize font-medium',
+                            rep.status === 'available'
+                              ? 'text-forest'
+                              : 'text-vermilion'
+                          )}
+                        >
+                          {rep.status}
+                        </span>
+                      </div>
+                    )}
+
+                    <div className="lg:col-span-4 flex items-center justify-between lg:justify-end gap-6 pl-8 sm:pl-10 lg:pl-0">
+                      <p className="text-sm text-ink-soft leading-snug lg:text-right max-w-[34ch]">
                         {cat.summary}
                       </p>
                       <ArrowUpRight
@@ -137,7 +166,7 @@ export function CategoriesSection({
                 exit={{ opacity: 0, scale: 0.96 }}
                 transition={{ duration: 0.3, ease: EASE_GALLERY }}
                 className={cn(
-                  'hidden lg:block pointer-events-none absolute top-0 left-0 z-20 w-[256px] rounded-[2px] border border-hairline bg-paper p-2',
+                  'hidden lg:block pointer-events-none absolute top-0 left-0 z-20 w-[256px] rounded-[2px] border border-hairline bg-paper p-2 wall-hang-shadow',
                   prefersReducedMotion && 'left-auto right-12 top-8'
                 )}
               >

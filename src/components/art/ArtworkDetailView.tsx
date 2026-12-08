@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import dynamic from 'next/dynamic';
 import { useRef, useState } from 'react';
 import { ArrowLeft, ArrowUpRight, Maximize2 } from 'lucide-react';
 import type { Artwork } from '@/src/data/artworks';
@@ -14,9 +15,13 @@ import {
 import { ArtImage } from './ArtImage';
 import { PataBorder } from './PataBorder';
 import { ArtworkCard } from './ArtworkCard';
-import { ArtworkLightbox } from './ArtworkLightbox';
 import { EnquireSheet } from '@/src/components/ui/EnquireSheet';
 import { cn } from '@/lib/utils';
+
+const ArtworkLightbox = dynamic(
+  () => import('./ArtworkLightbox').then((mod) => mod.ArtworkLightbox),
+  { ssr: false }
+);
 
 interface ArtworkDetailViewProps {
   artwork: Artwork;
@@ -57,7 +62,7 @@ export function ArtworkDetailView({
         : 'Sold';
 
   return (
-    <div className="pt-24 sm:pt-28 lg:pt-32 pb-20 lg:pb-28">
+    <div className="pt-28 sm:pt-32 lg:pt-36 pb-20 lg:pb-28">
       <div className="gallery-container">
         {/* Quiet breadcrumb navigation */}
         <nav
@@ -148,7 +153,7 @@ export function ArtworkDetailView({
           </div>
 
           {/* Right 5 columns: Museum caption plate, story & enquiry actions */}
-          <div className="lg:col-span-5 lg:sticky lg:top-24">
+          <div className="lg:col-span-5 lg:sticky lg:top-28">
             <Link
               href={`/artworks?category=${category.slug}`}
               className="gallery-label text-vermilion hover:text-ink transition-colors"

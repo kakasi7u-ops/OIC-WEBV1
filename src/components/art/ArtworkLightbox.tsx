@@ -272,7 +272,7 @@ export function ArtworkLightbox({
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.3, ease: EASE_GALLERY }}
-          className="fixed inset-0 z-50 flex h-svh flex-col bg-paper pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]"
+          className="fixed inset-0 z-[60] flex h-svh flex-col bg-paper pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]"
         >
           {/* Top toolbar */}
           <div className="flex items-center justify-between gap-4 border-b border-hairline px-4 sm:px-8 py-3">

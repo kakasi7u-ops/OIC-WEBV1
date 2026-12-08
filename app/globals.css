@@ -1,6 +1,7 @@
 @import "tailwindcss";
 
 :root {
+  /* Heritage Patachitra pigment palette */
   --color-paper: #F3ECE0;
   --color-paper-deep: #E9DFCE;
   --color-ink: #241A12;
@@ -11,9 +12,34 @@
   --color-hairline: #D8CBB6;
   --color-indigo: #2F3A55;
 
+  /* Unified 4/8 spacing scale */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
+  --space-16: 64px;
+  --space-24: 96px;
+
+  /* Radii & motion tokens */
   --radius-base: 2px;
   --ease-gallery: cubic-bezier(0.22, 1, 0.36, 1);
-  --section-pad: clamp(72px, 10vw, 160px);
+  --section-pad: clamp(64px, 9vw, 144px);
+
+  /* Hairline-led elevation & physical mount shadows */
+  --shadow-hairline: 0 0 0 1px var(--color-hairline);
+  --shadow-wall:
+    0 1px 2px color-mix(in srgb, var(--color-ink) 7%, transparent),
+    0 14px 28px -18px color-mix(in srgb, var(--color-ink) 22%, transparent);
+  --shadow-wall-hover:
+    0 2px 4px color-mix(in srgb, var(--color-ink) 9%, transparent),
+    0 20px 38px -18px color-mix(in srgb, var(--color-ink) 28%, transparent);
+  --shadow-mat-inset:
+    inset 0 1px 4px color-mix(in srgb, var(--color-ink) 12%, transparent),
+    inset 0 0 0 1px color-mix(in srgb, var(--color-ink) 6%, transparent);
+  --shadow-capsule: 0 10px 30px -14px color-mix(in srgb, var(--color-ink) 25%, transparent);
 }
 
 @theme inline {
@@ -45,6 +71,8 @@
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     overflow-x: clip;
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-hairline) var(--color-paper);
   }
 
   body {
@@ -62,6 +90,26 @@
     }
   }
 
+  /* Custom gallery scrollbar */
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background-color: var(--color-paper);
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background-color: var(--color-hairline);
+    border-radius: 2px;
+    border: 2px solid var(--color-paper);
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background-color: var(--color-ink-soft);
+  }
+
   h1,
   h2,
   h3,
@@ -69,6 +117,19 @@
     font-family: var(--font-serif);
     font-weight: 300;
     color: var(--color-ink);
+    font-optical-sizing: auto;
+    text-wrap: balance;
+  }
+
+  p,
+  dd,
+  li {
+    text-wrap: pretty;
+  }
+
+  blockquote,
+  .gallery-quote {
+    hanging-punctuation: first allow-end last;
   }
 
   ::selection {
@@ -83,11 +144,47 @@
   }
 }
 
+/* Static cloth-weave / handmade paper-grain overlay (3.5% multiply, no animation) */
+.paper-grain-overlay {
+  pointer-events: none;
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  opacity: 0.035;
+  mix-blend-mode: multiply;
+  background-repeat: repeat;
+  background-size: 180px 180px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Cfilter id='g' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23g)'/%3E%3C/svg%3E");
+}
+
+/* Card-mount archival inner recess shadow for artwork mats */
+.art-mat-recess {
+  box-shadow: var(--shadow-mat-inset);
+}
+
+/* Soft wall-hung gallery contact shadow (hairline-led elevation) */
+.wall-hang-shadow {
+  box-shadow: var(--shadow-wall);
+  transition: box-shadow 500ms var(--ease-gallery);
+}
+
+.group:hover .wall-hang-shadow,
+.group:focus-within .wall-hang-shadow,
+.wall-hang-shadow:hover {
+  box-shadow: var(--shadow-wall-hover);
+}
+
 .gallery-container {
   width: 100%;
   max-width: 1360px;
   margin-inline: auto;
-  padding-inline: 20px;
+  padding-inline: 16px;
+}
+
+@media (min-width: 640px) {
+  .gallery-container {
+    padding-inline: 24px;
+  }
 }
 
 @media (min-width: 768px) {
@@ -118,6 +215,8 @@
 .gallery-h1 {
   font-family: var(--font-serif);
   font-weight: 300;
+  font-optical-sizing: auto;
+  font-variation-settings: "opsz" 96;
   font-size: clamp(2.5rem, 1rem + 6vw, 6rem);
   line-height: 1.02;
   letter-spacing: -0.02em;
@@ -127,41 +226,24 @@
 .gallery-h2 {
   font-family: var(--font-serif);
   font-weight: 300;
+  font-optical-sizing: auto;
+  font-variation-settings: "opsz" 48;
   font-size: clamp(1.875rem, 1.2rem + 2.4vw, 3.25rem);
   line-height: 1.1;
   letter-spacing: -0.015em;
   text-wrap: balance;
 }
 
-/* Rolling nav label hover transition */
-.nav-roll-wrap {
-  position: relative;
-  display: inline-flex;
-  overflow: hidden;
-  line-height: 1.25;
-}
-
-.nav-roll-primary,
-.nav-roll-clone {
-  display: inline-block;
-  transition: transform 450ms var(--ease-gallery);
-}
-
-.nav-roll-clone {
-  position: absolute;
-  left: 0;
-  top: 0;
-  transform: translateY(105%);
-}
-
-.group\/roll:hover .nav-roll-primary,
-.group\/roll:focus-visible .nav-roll-primary {
-  transform: translateY(-105%);
-}
-
-.group\/roll:hover .nav-roll-clone,
-.group\/roll:focus-visible .nav-roll-clone {
-  transform: translateY(0%);
+.gallery-display-statement {
+  font-family: var(--font-serif);
+  font-weight: 300;
+  font-optical-sizing: auto;
+  font-variation-settings: "opsz" 72;
+  font-size: clamp(1.75rem, 1rem + 3vw, 3.75rem);
+  line-height: 1.22;
+  letter-spacing: -0.02em;
+  hanging-punctuation: first allow-end last;
+  text-wrap: pretty;
 }
 
 /* Scrollbar hiding for mobile horizontal featured works strip */
@@ -174,20 +256,45 @@
   display: none;
 }
 
+/* Paper-textured loading skeleton (opacity pulse only; disabled on reduced-motion) */
+@keyframes paper-skeleton-breathe {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 0.92;
+  }
+}
+
+.paper-skeleton {
+  background-color: var(--color-paper-deep);
+  border: 1px solid var(--color-hairline);
+  border-radius: var(--radius-base);
+  animation: paper-skeleton-breathe 1.8s var(--ease-gallery) infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .nav-roll-primary,
-  .nav-roll-clone {
-    transition: none;
+  .paper-skeleton {
+    animation: none;
+    opacity: 0.78;
   }
+}
 
-  .group\/roll:hover .nav-roll-primary,
-  .group\/roll:focus-visible .nav-roll-primary {
-    transform: none;
-  }
+/* Floating Capsule Navigation surface (nav components only)
+   Performance rule: NO backdrop-blur below 768px (mid-range mobile smoothness). */
+.capsule-surface {
+  background-color: color-mix(in srgb, var(--color-paper) 97%, transparent);
+  box-shadow: var(--shadow-capsule);
+}
 
-  .group\/roll:hover .nav-roll-clone,
-  .group\/roll:focus-visible .nav-roll-clone {
-    transform: translateY(105%);
+@media (min-width: 768px) {
+  @supports ((backdrop-filter: blur(14px)) or (-webkit-backdrop-filter: blur(14px))) {
+    .capsule-surface {
+      background-color: color-mix(in srgb, var(--color-paper) 90%, transparent);
+      -webkit-backdrop-filter: blur(14px);
+      backdrop-filter: blur(14px);
+    }
   }
 }
 
@@ -203,3 +310,34 @@
   );
 }
 
+/* A4 Print Artwork Sheet stylesheet (Stage 3) */
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 14mm 16mm;
+  }
+
+  html,
+  body {
+    background: transparent !important;
+    color: var(--color-ink) !important;
+    font-size: 11pt !important;
+    line-height: 1.5 !important;
+  }
+
+  .paper-grain-overlay,
+  header,
+  footer,
+  .no-print {
+    display: none !important;
+  }
+
+  .print-only-sheet {
+    display: block !important;
+  }
+
+  .print-avoid-break {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+}

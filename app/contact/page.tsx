@@ -11,10 +11,25 @@ import { PataBorder } from '@/src/components/art/PataBorder';
 import { ContactFormSection } from '@/src/components/sections/ContactFormSection';
 import { GalleryLinkButton } from '@/src/components/ui/GalleryButton';
 
+const CONTACT_DESC = `Enquire about an artwork, commission a Patachitra piece, discuss corporate gifting, or plan a visit to ${siteConfig.name} in Bhubaneswar.`;
+
 export const metadata: Metadata = {
   title: 'Contact & Visit',
-  description:
-    'Enquire about an artwork, commission a Patachitra piece, discuss corporate gifting, or plan a visit to Gallery OCI in Bhubaneswar.',
+  description: CONTACT_DESC,
+  alternates: {
+    canonical: '/contact',
+  },
+  openGraph: {
+    title: `Contact & Visit | ${siteConfig.name}`,
+    description: CONTACT_DESC,
+    type: 'website',
+    url: '/contact',
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: `Contact & Visit | ${siteConfig.name}`,
+    description: CONTACT_DESC,
+  },
 };
 
 export default function ContactPage() {

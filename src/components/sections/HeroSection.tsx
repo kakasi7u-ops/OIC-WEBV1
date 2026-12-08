@@ -9,12 +9,14 @@ import {
 } from 'motion/react';
 import { ArrowRight } from 'lucide-react';
 import type { Artwork } from '@/src/data/artworks';
+import { siteConfig } from '@/src/config/site';
 import { formatDimensionsCm, formatPrice } from '@/src/lib/gallery';
 import { EASE_GALLERY } from '@/src/lib/motion';
 import { usePrefersReducedMotion } from '@/src/lib/usePrefersReducedMotion';
 import { ArtImage } from '@/src/components/art/ArtImage';
 import { PataBorder } from '@/src/components/art/PataBorder';
 import { GalleryLinkButton } from '@/src/components/ui/GalleryButton';
+import { CursorZone } from '@/src/components/ui/CursorLabel';
 
 interface HeroSectionProps {
   artwork: Artwork;
@@ -41,10 +43,10 @@ export function HeroSection({ artwork }: HeroSectionProps) {
     <section
       ref={sectionRef}
       aria-labelledby="hero-heading"
-      className="min-h-svh flex items-center pt-24 pb-16 sm:pt-28 lg:pt-32 lg:pb-24"
+      className="min-h-svh flex items-center pt-28 pb-16 sm:pt-32 lg:pt-36 lg:pb-24"
     >
       <div className="gallery-container">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-10 xl:gap-14 items-center">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-12 xl:gap-16 items-center">
           {/* Left 5 columns: Editorial copy & primary action */}
           <div className="lg:col-span-5 flex flex-col items-start">
             <motion.p
@@ -56,7 +58,7 @@ export function HeroSection({ artwork }: HeroSectionProps) {
               PATACHITRA · BHUBANESWAR
             </motion.p>
 
-            <h1 id="hero-heading" className="gallery-h1 mt-5 text-ink">
+            <h1 id="hero-heading" className="gallery-h1 mt-4 text-ink">
               {HEADLINE_LINES.map((line, idx) => (
                 <span key={line} className="block overflow-hidden pb-[0.06em]">
                   <motion.span
@@ -87,8 +89,9 @@ export function HeroSection({ artwork }: HeroSectionProps) {
               }}
               className="mt-6 max-w-[44ch] text-ink-soft"
             >
-              Gallery OCI is a Bhubaneswar gallery of traditional Patachitra,
-              each painting carrying a story from Odisha’s temples and epics.
+              {siteConfig.name} is a Bhubaneswar gallery of traditional
+              Patachitra, each painting carrying a story from Odisha’s temples
+              and epics.
             </motion.p>
 
             <motion.div
@@ -99,7 +102,7 @@ export function HeroSection({ artwork }: HeroSectionProps) {
                 delay: prefersReducedMotion ? 0 : 0.28,
                 ease: EASE_GALLERY,
               }}
-              className="mt-9 flex flex-wrap items-center gap-x-7 gap-y-4"
+              className="mt-8 flex flex-wrap items-center gap-x-8 gap-y-4"
             >
               <GalleryLinkButton href="/artworks" variant="primary">
                 View artworks
@@ -112,7 +115,7 @@ export function HeroSection({ artwork }: HeroSectionProps) {
             </motion.div>
           </div>
 
-          {/* Right 7 columns: Featured artwork on archival mat framed by PataBorder */}
+          {/* Right 7 columns: Wall-hung featured artwork on recessed archival mat */}
           <div className="lg:col-span-7 lg:pl-4 xl:pl-8">
             <motion.div
               style={prefersReducedMotion ? undefined : { y: artworkY }}
@@ -131,15 +134,22 @@ export function HeroSection({ artwork }: HeroSectionProps) {
                 delay: prefersReducedMotion ? 0 : 0.12,
                 ease: EASE_GALLERY,
               }}
-              className="w-full max-w-[490px] lg:ml-auto"
+              className="w-full max-w-[512px] lg:ml-auto"
             >
               <Link
                 href={`/artworks/${artwork.slug}`}
                 className="group block focus-visible:outline-none"
                 aria-label={`Featured artwork: ${artwork.title}, ${dimensions}`}
               >
-                <PataBorder variant="frame" prominent className="bg-paper">
-                  <div className="bg-paper-deep p-4 sm:p-6 lg:p-7">
+                <PataBorder
+                  variant="frame"
+                  prominent
+                  className="bg-paper wall-hang-shadow"
+                >
+                  <CursorZone
+                    label="View"
+                    className="bg-paper-deep p-4 sm:p-6 lg:p-8 overflow-hidden"
+                  >
                     <ArtImage
                       src={heroImage.src}
                       alt={heroImage.alt}
@@ -149,12 +159,15 @@ export function HeroSection({ artwork }: HeroSectionProps) {
                       dimensionsLabel={dimensions}
                       priority
                     />
-                  </div>
+                  </CursorZone>
                 </PataBorder>
 
                 {/* Museum caption plate */}
-                <div className="mt-4 pt-3 border-t border-hairline flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-1.5 sm:gap-6">
+                <div className="mt-4 pt-3 border-t border-hairline flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-2 sm:gap-6">
                   <div>
+                    <p className="gallery-label text-ink-soft/80 tabular-nums mb-1">
+                      No. 001
+                    </p>
                     <p className="font-serif text-lg sm:text-xl font-normal text-ink group-hover:text-vermilion transition-colors duration-300">
                       {artwork.title}
                     </p>
@@ -162,7 +175,7 @@ export function HeroSection({ artwork }: HeroSectionProps) {
                   </div>
                   <div className="text-xs text-ink-soft sm:text-right shrink-0 tabular-nums">
                     <p>{dimensions}</p>
-                    <p className="mt-0.5">{formatPrice(artwork.price)}</p>
+                    <p className="mt-1">{formatPrice(artwork.price)}</p>
                   </div>
                 </div>
               </Link>

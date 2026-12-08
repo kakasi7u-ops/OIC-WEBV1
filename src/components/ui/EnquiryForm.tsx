@@ -12,6 +12,7 @@ import {
   type EnquiryType,
   type SubmitEnquiryResult,
 } from '@/src/lib/enquiry';
+import { siteConfig } from '@/src/config/site';
 import { cn } from '@/lib/utils';
 
 interface EnquiryFormProps {
@@ -94,7 +95,7 @@ export function EnquiryForm({
             Thank you — your enquiry has been received
           </h3>
           <p className="mt-2 text-sm text-ink-soft leading-relaxed">
-            Gallery OCI has received your note and will respond using the
+            {siteConfig.name} has received your note and will respond using the
             contact details you shared.
           </p>
         </div>
@@ -335,7 +336,7 @@ export function EnquiryForm({
             {...register('consent')}
           />
           <span className="text-sm text-ink-soft leading-snug">
-            I agree to be contacted by Gallery OCI regarding this enquiry.{' '}
+            I agree to be contacted by {siteConfig.name} regarding this enquiry.{' '}
             <span className="text-vermilion">*</span>
           </span>
         </label>

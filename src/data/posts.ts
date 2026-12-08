@@ -1,3 +1,5 @@
+import { siteConfig } from '@/src/config/site';
+
 export interface JournalPost {
   slug: string;
   title: string;
@@ -62,7 +64,7 @@ Working with fine brushes, the painter builds the composition with steady outlin
 
 Look closely at proportion and finish. Horizontal scrolls suit long dining or study walls, while vertical panels sit naturally between architectural openings. Notice the fine brushwork along the decorative borders and whether the surface carries a soft matte chalkiness or a gentle lacquer sheen.
 
-At Gallery OCI in Bhubaneswar, we share the medium, exact dimensions and story behind every painting so you can choose with clarity.`,
+At ${siteConfig.name} in Bhubaneswar, we share the medium, exact dimensions and story behind every painting so you can choose with clarity.`,
     image: {
       src: null,
       alt: 'Framed Patachitra scroll displayed on a warm neutral gallery wall',

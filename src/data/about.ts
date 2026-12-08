@@ -1,5 +1,7 @@
+import { siteConfig } from '@/src/config/site';
+
 export const ABOUT_STORY_PARAGRAPHS = [
-  'Gallery OCI is a physical gallery in Bhubaneswar dedicated to traditional Patachitra cloth paintings from Odisha. Every painting in our collection is presented in full, without cropping, alongside its exact dimensions, medium and the narrative it carries.',
+  `${siteConfig.name} is a physical gallery in Bhubaneswar dedicated to traditional Patachitra cloth paintings from Odisha. Every painting in our collection is presented in full, without cropping, alongside its exact dimensions, medium and the narrative it carries.`,
   'Working with natural and mineral pigments bound on hand-prepared cloth, Patachitra rewards slow, unhurried looking. Whether you are a collector seeking an heirloom scroll, an architect specifying a piece for a quiet interior, or a visitor encountering the craft in person, we guide every choice with clarity.',
   'From single works in our gallery room to custom commissions and thoughtful corporate gifting, each piece leaves Bhubaneswar with care and quiet permanence.',
 ] as const;

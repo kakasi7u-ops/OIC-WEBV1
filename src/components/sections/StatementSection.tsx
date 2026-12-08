@@ -7,11 +7,11 @@ import {
   useTransform,
   type MotionValue,
 } from 'motion/react';
+import { siteConfig } from '@/src/config/site';
 import { usePrefersReducedMotion } from '@/src/lib/usePrefersReducedMotion';
 import { PataBorder } from '@/src/components/art/PataBorder';
 
-const STATEMENT_TEXT =
-  'Patachitra is painted on prepared cloth with natural colours and a steady brush: Jagannath, Krishna and the epics, told in bold line and colour. At Gallery OCI we bring these paintings to you the way they are meant to be seen, up close, with their story.';
+const STATEMENT_TEXT = `Patachitra is painted on prepared cloth with natural colours and a steady brush: Jagannath, Krishna and the epics, told in bold line and colour. At ${siteConfig.name} we bring these paintings to you the way they are meant to be seen, up close, with their story.`;
 
 const WORDS = STATEMENT_TEXT.split(' ');
 
@@ -54,14 +54,14 @@ export function StatementSection() {
   return (
     <section
       aria-label="Gallery statement"
-      className="gallery-section bg-paper"
+      className="gallery-section bg-paper-deep/55 border-y border-hairline"
     >
       <div className="gallery-container">
-        <PataBorder variant="divider" className="mb-14 lg:mb-20" />
+        <PataBorder variant="divider" className="mb-12 lg:mb-16" />
 
         <div ref={containerRef} className="grid grid-cols-1 lg:grid-cols-12">
           <div className="lg:col-span-10 lg:col-start-2">
-            <p className="font-serif font-light text-[clamp(1.625rem,1.05rem+2.25vw,2.875rem)] leading-[1.28] tracking-[-0.015em] text-ink">
+            <blockquote className="gallery-display-statement text-ink">
               {WORDS.map((word, idx) => (
                 <RevealWord
                   key={`${word}-${idx}`}
@@ -72,7 +72,7 @@ export function StatementSection() {
                   reduced={prefersReducedMotion}
                 />
               ))}
-            </p>
+            </blockquote>
           </div>
         </div>
       </div>

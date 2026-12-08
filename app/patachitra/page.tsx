@@ -1,17 +1,53 @@
 import type { Metadata } from 'next';
+import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
 import { siteConfig } from '@/src/config/site';
 import { categories } from '@/src/data/categories';
 import { PataBorder } from '@/src/components/art/PataBorder';
-import { PatachitraScrollUnroll } from '@/src/components/sections/PatachitraScrollUnroll';
 import { VisitSection } from '@/src/components/sections/VisitSection';
 import { GalleryLinkButton } from '@/src/components/ui/GalleryButton';
 
+const PatachitraScrollUnroll = dynamic(
+  () =>
+    import('@/src/components/sections/PatachitraScrollUnroll').then(
+      (mod) => mod.PatachitraScrollUnroll
+    ),
+  {
+    loading: () => (
+      <section
+        aria-label="How a Patachitra is made"
+        className="gallery-section bg-paper-deep border-y border-hairline"
+      >
+        <div className="gallery-container">
+          <p className="gallery-label text-ink-soft">Unrolling the process</p>
+          <h2 className="gallery-h2 mt-3 text-ink">How a pata is made</h2>
+        </div>
+      </section>
+    ),
+  }
+);
+
+const PATACHITRA_DESC =
+  'Discover Odisha’s cloth-based scroll painting tradition — how the cloth is prepared, natural pigments are made, and sacred themes are painted.';
+
 export const metadata: Metadata = {
   title: 'The Art of Patachitra',
-  description:
-    'Discover Odisha’s cloth-based scroll painting tradition — how the cloth is prepared, natural pigments are made, and sacred themes are painted.',
+  description: PATACHITRA_DESC,
+  alternates: {
+    canonical: '/patachitra',
+  },
+  openGraph: {
+    title: `The Art of Patachitra | ${siteConfig.name}`,
+    description: PATACHITRA_DESC,
+    type: 'website',
+    url: '/patachitra',
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: `The Art of Patachitra | ${siteConfig.name}`,
+    description: PATACHITRA_DESC,
+  },
 };
 
 const HERITAGE_PIGMENTS = [

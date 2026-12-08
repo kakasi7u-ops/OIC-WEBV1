@@ -98,7 +98,7 @@ export function PataBorder(props: PataBorderProps) {
     <div
       className={cn(
         'relative rounded-[2px]',
-        prominent ? 'p-[12px]' : 'p-[10px]',
+        prominent ? 'p-3' : 'p-2',
         className
       )}
     >
@@ -106,9 +106,9 @@ export function PataBorder(props: PataBorderProps) {
       <span
         aria-hidden="true"
         className={cn(
-          'pointer-events-none absolute inset-[3px] rounded-[2px] border transition-colors duration-500',
+          'pointer-events-none absolute inset-[4px] rounded-[2px] border transition-colors duration-500',
           interactive
-            ? 'border-hairline/75 group-hover:border-ink-soft/75 group-focus-within:border-vermilion'
+            ? 'border-hairline/80 group-hover:border-ink-soft/75 group-focus-within:border-vermilion'
             : 'border-hairline'
         )}
       />
@@ -117,7 +117,7 @@ export function PataBorder(props: PataBorderProps) {
       <span
         aria-hidden="true"
         className={cn(
-          'pointer-events-none absolute inset-[7px] rounded-[2px] border transition-opacity duration-500',
+          'pointer-events-none absolute inset-[8px] rounded-[2px] border transition-opacity duration-500',
           interactive
             ? 'border-hairline/75 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100'
             : 'border-hairline/80 opacity-100'

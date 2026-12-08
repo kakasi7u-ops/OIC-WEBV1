@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
 import type { Artwork } from '@/src/data/artworks';
 import { ArtworkCard } from '@/src/components/art/ArtworkCard';
+import { CursorZone } from '@/src/components/ui/CursorLabel';
 
 interface FeaturedWorksSectionProps {
   artworks: Artwork[];
@@ -15,7 +16,7 @@ export function FeaturedWorksSection({ artworks }: FeaturedWorksSectionProps) {
   return (
     <section
       aria-labelledby="featured-works-heading"
-      className="gallery-section border-t border-hairline"
+      className="gallery-section bg-paper"
     >
       <div className="gallery-container">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-12 lg:mb-16">
@@ -35,8 +36,8 @@ export function FeaturedWorksSection({ artworks }: FeaturedWorksSectionProps) {
           </Link>
         </div>
 
-        {/* Desktop (>= 1024px): Deliberate asymmetric editorial composition */}
-        <div className="hidden lg:grid lg:grid-cols-12 gap-x-10 xl:gap-x-14 gap-y-20 items-start">
+        {/* Desktop (>= 1024px): Deliberate asymmetric wall-hung composition */}
+        <div className="hidden lg:grid lg:grid-cols-12 gap-x-12 xl:gap-x-16 gap-y-20 items-start">
           {first && (
             <div className="col-span-7">
               <ArtworkCard artwork={first} index={0} />
@@ -61,21 +62,23 @@ export function FeaturedWorksSection({ artworks }: FeaturedWorksSectionProps) {
 
         {/* Mobile/Tablet (< 1024px): Horizontally scrollable/draggable card row */}
         <div className="lg:hidden">
-          <div
-            role="region"
-            aria-label="Featured artworks carousel"
-            tabIndex={0}
-            className="flex gap-5 overflow-x-auto snap-x snap-mandatory no-scrollbar -mx-5 px-5 sm:-mx-8 sm:px-8 pb-2"
-          >
-            {artworks.map((piece, idx) => (
-              <div
-                key={piece.slug}
-                className="w-[80vw] max-w-[340px] sm:w-[340px] shrink-0 snap-start"
-              >
-                <ArtworkCard artwork={piece} index={idx} />
-              </div>
-            ))}
-          </div>
+          <CursorZone label="Drag">
+            <div
+              role="region"
+              aria-label="Featured artworks carousel"
+              tabIndex={0}
+              className="flex gap-6 overflow-x-auto snap-x snap-mandatory no-scrollbar -mx-4 px-4 sm:-mx-6 sm:px-6 pb-2"
+            >
+              {artworks.map((piece, idx) => (
+                <div
+                  key={piece.slug}
+                  className="w-[80vw] max-w-[340px] sm:w-[340px] shrink-0 snap-start"
+                >
+                  <ArtworkCard artwork={piece} index={idx} />
+                </div>
+              ))}
+            </div>
+          </CursorZone>
           <p className="mt-4 text-xs text-ink-soft">
             Swipe across to view featured paintings
           </p>

@@ -9,10 +9,25 @@ import { PataBorder } from '@/src/components/art/PataBorder';
 import { VisitSection } from '@/src/components/sections/VisitSection';
 import { GalleryLinkButton } from '@/src/components/ui/GalleryButton';
 
+const ABOUT_DESC = `About ${siteConfig.name} in Bhubaneswar, Odisha — a quiet gallery dedicated to traditional Patachitra cloth paintings.`;
+
 export const metadata: Metadata = {
   title: 'About',
-  description:
-    'About Gallery OCI in Bhubaneswar, Odisha — a quiet gallery dedicated to traditional Patachitra cloth paintings.',
+  description: ABOUT_DESC,
+  alternates: {
+    canonical: '/about',
+  },
+  openGraph: {
+    title: `About | ${siteConfig.name}`,
+    description: ABOUT_DESC,
+    type: 'website',
+    url: '/about',
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: `About | ${siteConfig.name}`,
+    description: ABOUT_DESC,
+  },
 };
 
 export default function AboutPage() {
@@ -63,11 +78,11 @@ export default function AboutPage() {
               <PataBorder variant="frame">
                 <ArtImage
                   src={null}
-                  alt="Gallery OCI viewing room in Bhubaneswar showing Patachitra cloth paintings"
+                  alt={`${siteConfig.name} viewing room in Bhubaneswar showing Patachitra cloth paintings`}
                   w={1200}
                   h={900}
                   seed="gallery-oci-bhubaneswar-room"
-                  dimensionsLabel="Gallery OCI · Bhubaneswar"
+                  dimensionsLabel={`${siteConfig.name} · Bhubaneswar`}
                 />
               </PataBorder>
             </div>

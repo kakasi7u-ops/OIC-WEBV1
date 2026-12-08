@@ -141,7 +141,7 @@ function DesktopHorizontalUnroll() {
       ref={wrapperRef}
       className="relative h-[400vh] bg-paper-deep border-y border-hairline"
     >
-      <div className="sticky top-0 h-screen w-full overflow-hidden flex flex-col justify-between pt-24 pb-10">
+      <div className="sticky top-0 h-screen w-full overflow-hidden flex flex-col justify-between pt-28 pb-10">
         {/* Top strip inside pinned viewport */}
         <div className="gallery-container flex items-end justify-between gap-6">
           <div>

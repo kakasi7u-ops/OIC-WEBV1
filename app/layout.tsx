@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { Fraunces, Instrument_Sans, Noto_Sans_Oriya } from 'next/font/google';
 import { siteConfig } from '@/src/config/site';
 import { SmoothScrollProvider } from '@/src/components/layout/SmoothScrollProvider';
-import { Navigation } from '@/src/components/layout/Navigation';
+import { Nav } from '@/src/components/nav/Nav';
 import { PageTransition } from '@/src/components/layout/PageTransition';
 import { Footer } from '@/src/components/layout/Footer';
 import './globals.css';
@@ -19,7 +19,7 @@ const instrumentSans = Instrument_Sans({
   subsets: ['latin'],
   weight: ['400', '500'],
   display: 'swap',
-  preload: false,
+  preload: true,
   variable: '--font-instrument-sans',
 });
 
@@ -31,20 +31,36 @@ const notoSansOriya = Noto_Sans_Oriya({
   variable: '--font-noto-sans-oriya',
 });
 
-const PAGE_TITLE = `${siteConfig.name} — Traditional Patachitra Art Gallery`;
-const PAGE_DESC =
-  'Gallery OCI in Bhubaneswar, Odisha presents traditional Patachitra cloth paintings created with natural and mineral pigments.';
+function resolveMetadataBase(): URL {
+  const candidate =
+    siteConfig.siteUrl ??
+    process.env.APP_URL ??
+    'http://localhost:3000';
+  try {
+    return new URL(candidate);
+  } catch {
+    return new URL('http://localhost:3000');
+  }
+}
+
+const PAGE_TITLE = `${siteConfig.name} — Traditional Patachitra Gallery`;
+const PAGE_DESC = `${siteConfig.name} in Bhubaneswar, Odisha presents traditional Patachitra cloth paintings created with natural and mineral pigments.`;
 
 export const metadata: Metadata = {
+  metadataBase: resolveMetadataBase(),
   title: {
     default: PAGE_TITLE,
     template: `%s | ${siteConfig.name}`,
   },
   description: PAGE_DESC,
+  alternates: {
+    canonical: '/',
+  },
   openGraph: {
     title: PAGE_TITLE,
     description: PAGE_DESC,
     type: 'website',
+    locale: 'en_IN',
     siteName: siteConfig.name,
   },
   twitter: {
@@ -66,7 +82,7 @@ export default function RootLayout({
     >
       <body suppressHydrationWarning className="bg-paper text-ink antialiased">
         <SmoothScrollProvider>
-          <Navigation />
+          <Nav />
           <main id="main-content" tabIndex={-1} className="focus:outline-none">
             <PageTransition>{children}</PageTransition>
           </main>

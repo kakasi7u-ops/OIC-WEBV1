@@ -5,19 +5,30 @@ import { categories } from '@/src/data/categories';
 import { siteConfig } from '@/src/config/site';
 import { ArtworksCatalog } from '@/src/components/art/ArtworksCatalog';
 
+const ARTWORKS_DESC = `Browse traditional Patachitra cloth paintings at ${siteConfig.name}, Bhubaneswar — filter by theme, size and availability.`;
+
 export const metadata: Metadata = {
   title: 'Artworks',
-  description: `Browse traditional Patachitra cloth paintings at ${siteConfig.name}, Bhubaneswar — filter by theme, size and availability.`,
+  description: ARTWORKS_DESC,
+  alternates: {
+    canonical: '/artworks',
+  },
   openGraph: {
     title: `Artworks | ${siteConfig.name}`,
-    description: `Browse traditional Patachitra cloth paintings at ${siteConfig.name}, Bhubaneswar.`,
+    description: ARTWORKS_DESC,
     type: 'website',
+    url: '/artworks',
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: `Artworks | ${siteConfig.name}`,
+    description: ARTWORKS_DESC,
   },
 };
 
 export default function ArtworksPage() {
   return (
-    <div className="pt-24 sm:pt-28 lg:pt-32">
+    <div className="pt-28 sm:pt-32 lg:pt-36">
       {/* Editorial page header */}
       <header className="gallery-container pb-10 lg:pb-14">
         <p className="gallery-label text-ink-soft">The collection</p>

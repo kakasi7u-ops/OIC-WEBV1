@@ -1,12 +1,28 @@
 import { Suspense } from 'react';
 import type { Metadata } from 'next';
+import { siteConfig } from '@/src/config/site';
 import { posts } from '@/src/data/posts';
 import { JournalIndex } from '@/src/components/journal/JournalIndex';
 
+const JOURNAL_DESC = `Notes on Patachitra tradition, natural pigment craft, and collecting cloth paintings from ${siteConfig.name} in Bhubaneswar.`;
+
 export const metadata: Metadata = {
   title: 'Journal',
-  description:
-    'Notes on Patachitra tradition, natural pigment craft, and collecting cloth paintings from Gallery OCI in Bhubaneswar.',
+  description: JOURNAL_DESC,
+  alternates: {
+    canonical: '/journal',
+  },
+  openGraph: {
+    title: `Journal | ${siteConfig.name}`,
+    description: JOURNAL_DESC,
+    type: 'website',
+    url: '/journal',
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: `Journal | ${siteConfig.name}`,
+    description: JOURNAL_DESC,
+  },
 };
 
 export default function JournalPage() {

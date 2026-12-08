@@ -34,8 +34,8 @@ export function GalleryLinkButton({
 }: GalleryLinkButtonProps) {
   const base =
     variant === 'ghost'
-      ? 'inline-flex items-center gap-2 text-sm font-medium tracking-[0.02em] whitespace-nowrap shrink-0 transition-colors duration-300'
-      : 'inline-flex items-center justify-center gap-2.5 min-h-[44px] px-6 py-2.5 rounded-[2px] text-sm font-medium tracking-[0.03em] whitespace-nowrap shrink-0 transition-colors duration-300';
+      ? 'inline-flex items-center gap-2 text-sm font-medium tracking-[0.02em] whitespace-nowrap shrink-0 transition-[color,border-color,transform] duration-300 active:translate-y-px'
+      : 'inline-flex items-center justify-center gap-2 min-h-[44px] px-6 py-3 rounded-[2px] text-sm font-medium tracking-[0.03em] whitespace-nowrap shrink-0 transition-[color,background-color,border-color,transform] duration-300 active:translate-y-px active:scale-[0.99]';
 
   const classes = cn(base, variantClasses[variant], className);
 

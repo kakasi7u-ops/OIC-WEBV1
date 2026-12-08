@@ -93,7 +93,7 @@ export function ArtworksCatalog({
 
   const chipClass = (active: boolean) =>
     cn(
-      'inline-flex items-center justify-center min-h-[38px] lg:min-h-[36px] px-3.5 py-1.5 rounded-[2px] border text-xs font-medium tracking-[0.04em] whitespace-nowrap shrink-0 transition-colors duration-200 cursor-pointer',
+      'inline-flex items-center justify-center min-h-[40px] lg:min-h-[36px] px-4 py-2 rounded-[2px] border text-xs font-medium tracking-[0.04em] whitespace-nowrap shrink-0 transition-[color,background-color,border-color,transform] duration-200 active:translate-y-px cursor-pointer',
       active
         ? 'bg-ink text-paper border-ink'
         : 'bg-paper text-ink-soft border-hairline hover:border-ink hover:text-ink'
@@ -101,8 +101,8 @@ export function ArtworksCatalog({
 
   return (
     <div>
-      {/* Sticky filter bar (compact single row on mobile to respect <=15% sticky height cap) */}
-      <div className="sticky top-0 z-20 bg-paper/95 backdrop-blur-md border-y border-hairline">
+      {/* Sticky filter bar positioned cleanly below the floating Capsule nav (no backdrop-blur < 768px) */}
+      <div className="sticky top-[calc(84px+env(safe-area-inset-top))] lg:top-[calc(88px+env(safe-area-inset-top))] z-20 bg-paper md:bg-paper/95 md:backdrop-blur-md border-y border-hairline">
         <div className="gallery-container py-3 lg:py-4">
           {/* Top row: Category chips + Mobile filter toggle */}
           <div className="flex items-center justify-between gap-3">
@@ -366,12 +366,13 @@ export function ArtworksCatalog({
             </div>
           </div>
         ) : (
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-4 sm:gap-x-6 lg:gap-x-7 gap-y-10 sm:gap-y-12 items-start">
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-4 sm:gap-x-6 lg:gap-x-8 gap-y-12 items-start">
             {results.map((artwork, idx) => (
               <motion.div
                 key={artwork.slug}
-                layout={!prefersReducedMotion}
-                transition={{ duration: 0.28, ease: EASE_GALLERY }}
+                initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ duration: 0.25, ease: EASE_GALLERY }}
               >
                 <ArtworkCard artwork={artwork} index={idx % 4} />
               </motion.div>

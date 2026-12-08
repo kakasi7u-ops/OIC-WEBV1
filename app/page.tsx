@@ -16,10 +16,28 @@ import { CommissionsBand } from '@/src/components/sections/CommissionsBand';
 import { LatestJournalSection } from '@/src/components/sections/LatestJournalSection';
 import { VisitSection } from '@/src/components/sections/VisitSection';
 
+const HOME_TITLE = `${siteConfig.name} — Traditional Patachitra Gallery`;
+const HOME_DESCRIPTION = `${siteConfig.name} is a Bhubaneswar gallery of traditional Patachitra cloth paintings from Odisha, painted with natural and mineral pigments.`;
+
 export const metadata: Metadata = {
-  title: `${siteConfig.name} — Traditional Patachitra Art Gallery`,
-  description:
-    'Gallery OCI is a Bhubaneswar gallery of traditional Patachitra cloth paintings from Odisha, painted with natural and mineral pigments.',
+  title: {
+    absolute: HOME_TITLE,
+  },
+  description: HOME_DESCRIPTION,
+  alternates: {
+    canonical: '/',
+  },
+  openGraph: {
+    title: HOME_TITLE,
+    description: HOME_DESCRIPTION,
+    type: 'website',
+    url: '/',
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: HOME_TITLE,
+    description: HOME_DESCRIPTION,
+  },
 };
 
 export default function HomePage() {

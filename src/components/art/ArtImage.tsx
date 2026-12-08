@@ -53,6 +53,7 @@ export function ArtImage({
     <div
       className={cn(
         'relative w-full overflow-hidden rounded-[2px] bg-paper-deep',
+        !ambient && 'art-mat-recess',
         aspectClass,
         className
       )}
@@ -62,15 +63,15 @@ export function ArtImage({
           role="img"
           aria-label={alt}
           className={cn(
-            'absolute inset-0 flex flex-col items-center justify-center p-2.5 sm:p-5 lg:p-7 select-none',
+            'absolute inset-0 flex flex-col items-center justify-center p-3 sm:p-6 lg:p-8 select-none',
             matClassName
           )}
         >
           {/* Deterministic archival pata-cloth register framing */}
-          <div className="relative flex h-full w-full flex-col items-center justify-center border border-hairline bg-paper/45 px-2.5 py-2 sm:px-4 sm:py-5 text-center overflow-hidden">
+          <div className="relative flex h-full w-full flex-col items-center justify-center border border-hairline bg-paper/50 px-3 py-2 sm:px-4 sm:py-6 text-center overflow-hidden art-mat-recess">
             <span
               aria-hidden="true"
-              className="pointer-events-none absolute inset-[3px] sm:inset-[5px] border border-hairline/75"
+              className="pointer-events-none absolute inset-[4px] border border-hairline/75"
             />
 
             {/* Subtle woven-cloth geometric motif (hidden on ultra-compact slots to protect legibility) */}
@@ -129,7 +130,7 @@ export function ArtImage({
               )}
             </svg>
 
-            <span className="font-sans text-[10px] sm:text-xs font-medium uppercase tracking-[0.09em] sm:tracking-[0.14em] leading-tight text-ink-soft">
+            <span className="font-sans text-[10px] sm:text-xs font-medium uppercase tracking-[0.10em] sm:tracking-[0.14em] leading-tight text-ink-soft">
               Photograph to be added
             </span>
             {dimensionsLabel && (
@@ -162,9 +163,9 @@ export function ArtImage({
             onLoad={() => setLoaded(true)}
             onError={() => setFailed(true)}
             className={cn(
-              'h-full w-full transition-[opacity,filter] duration-700',
+              'h-full w-full transition-opacity duration-500',
               ambient ? 'object-cover' : 'object-contain',
-              loaded ? 'opacity-100 blur-0' : 'opacity-0 blur-[6px]'
+              loaded ? 'opacity-100' : 'opacity-0'
             )}
           />
         </div>
