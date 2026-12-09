@@ -8,6 +8,7 @@ import {
   useTransform,
 } from 'motion/react';
 import { ArrowRight } from 'lucide-react';
+import { copy } from '@/src/config/copy';
 import type { Artwork } from '@/src/data/artworks';
 import { siteConfig } from '@/src/config/site';
 import { formatDimensionsCm, formatPrice } from '@/src/lib/gallery';
@@ -16,6 +17,7 @@ import { usePrefersReducedMotion } from '@/src/lib/usePrefersReducedMotion';
 import { ArtImage } from '@/src/components/art/ArtImage';
 import { PataBorder } from '@/src/components/art/PataBorder';
 import { GalleryLinkButton } from '@/src/components/ui/GalleryButton';
+import { NoiseBackground } from '@/src/components/ui/NoiseBackground';
 import { CursorZone } from '@/src/components/ui/CursorLabel';
 
 interface HeroSectionProps {
@@ -102,14 +104,31 @@ export function HeroSection({ artwork }: HeroSectionProps) {
                 delay: prefersReducedMotion ? 0 : 0.28,
                 ease: EASE_GALLERY,
               }}
-              className="mt-8 flex flex-wrap items-center gap-x-8 gap-y-4"
+              className="mt-8 flex flex-wrap items-center gap-x-7 gap-y-4"
             >
-              <GalleryLinkButton href="/artworks" variant="primary">
-                View artworks
-              </GalleryLinkButton>
+              <NoiseBackground
+                containerClassName="w-fit p-[7px] rounded-full"
+                gradientColors={[
+                  'rgb(197, 138, 43)',
+                  'rgb(168, 65, 42)',
+                  'rgb(47, 58, 85)',
+                ]}
+                noiseIntensity={0.56}
+              >
+                <Link
+                  href="/artworks"
+                  className="group inline-flex items-center justify-center gap-2.5 min-h-[46px] px-6 py-2.5 rounded-full bg-linear-to-r from-[#241A12] via-[#2B2017] to-[#1A130D] text-[0.9375rem] font-medium tracking-[0.015em] text-paper shadow-[0px_1px_0px_0px_rgba(243,236,224,0.18)_inset,0px_1px_2px_0px_rgba(16,11,7,0.6)] transition-[transform,color,background-color] duration-150 hover:from-[#2D2118] hover:via-[#33251B] hover:to-[#221912] active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-vermilion whitespace-nowrap"
+                >
+                  <span>{copy.sections.hero.viewArtworks}</span>
+                  <ArrowRight
+                    className="h-4 w-4 text-paper/90 transition-transform duration-200 group-hover:translate-x-0.5"
+                    aria-hidden="true"
+                  />
+                </Link>
+              </NoiseBackground>
 
               <GalleryLinkButton href="/contact" variant="ghost">
-                Visit the gallery
+                {copy.sections.hero.visitGallery}
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </GalleryLinkButton>
             </motion.div>
@@ -139,7 +158,10 @@ export function HeroSection({ artwork }: HeroSectionProps) {
               <Link
                 href={`/artworks/${artwork.slug}`}
                 className="group block focus-visible:outline-none"
-                aria-label={`Featured artwork: ${artwork.title}, ${dimensions}`}
+                aria-label={copy.sections.hero.featuredAriaLabel(
+                  artwork.title,
+                  dimensions
+                )}
               >
                 <PataBorder
                   variant="frame"
@@ -147,7 +169,7 @@ export function HeroSection({ artwork }: HeroSectionProps) {
                   className="bg-paper wall-hang-shadow"
                 >
                   <CursorZone
-                    label="View"
+                    label={copy.common.view}
                     className="bg-paper-deep p-4 sm:p-6 lg:p-8 overflow-hidden"
                   >
                     <ArtImage
@@ -165,8 +187,8 @@ export function HeroSection({ artwork }: HeroSectionProps) {
                 {/* Museum caption plate */}
                 <div className="mt-4 pt-3 border-t border-hairline flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-2 sm:gap-6">
                   <div>
-                    <p className="gallery-label text-ink-soft/80 tabular-nums mb-1">
-                      No. 001
+                    <p className="gallery-label text-ink-soft tabular-nums mb-1">
+                      {copy.common.accessionNumber(0)}
                     </p>
                     <p className="font-serif text-lg sm:text-xl font-normal text-ink group-hover:text-vermilion transition-colors duration-300">
                       {artwork.title}

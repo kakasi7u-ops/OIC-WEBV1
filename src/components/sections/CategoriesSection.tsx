@@ -9,6 +9,7 @@ import {
   useSpring,
 } from 'motion/react';
 import { ArrowUpRight } from 'lucide-react';
+import { copy } from '@/src/config/copy';
 import type { Category, CategorySlug } from '@/src/data/categories';
 import type { Artwork } from '@/src/data/artworks';
 import {
@@ -67,7 +68,9 @@ export function CategoriesSection({
     >
       <div className="gallery-container">
         <div className="mb-12 lg:mb-16 max-w-2xl">
-          <p className="gallery-label text-ink-soft">Themes &amp; epics</p>
+          <p className="gallery-label text-ink-soft">
+            {copy.sections.categories.eyebrow}
+          </p>
           <h2 id="stories-we-paint-heading" className="gallery-h2 mt-3 text-ink">
             Stories we paint
           </h2>
@@ -88,7 +91,7 @@ export function CategoriesSection({
                 : -1;
               const accessionNo =
                 repIndex >= 0
-                  ? `No. ${String(repIndex + 1).padStart(3, '0')}`
+                  ? copy.common.accessionNumber(repIndex)
                   : `No. 0${cat.index}`;
 
               return (
@@ -119,19 +122,19 @@ export function CategoriesSection({
                     {/* Dense museum specimen ledger column */}
                     {rep && (
                       <div className="lg:col-span-3 pl-8 sm:pl-10 lg:pl-0 flex flex-wrap lg:flex-col gap-x-3 gap-y-0.5 text-xs text-ink-soft tabular-nums">
-                        <span className="gallery-label text-ink-soft/80">
+                        <span className="gallery-label text-ink-soft">
                           {accessionNo} · {formatDimensionsCm(rep.dimensionsCm)}
                         </span>
                         <span className="truncate">{rep.medium}</span>
                         <span
                           className={cn(
-                            'capitalize font-medium',
+                            'font-medium',
                             rep.status === 'available'
                               ? 'text-forest'
                               : 'text-vermilion'
                           )}
                         >
-                          {rep.status}
+                          {copy.common.status[rep.status]}
                         </span>
                       </div>
                     )}

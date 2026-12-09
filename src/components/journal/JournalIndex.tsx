@@ -18,6 +18,7 @@ import {
   Search,
   X,
 } from 'lucide-react';
+import { copy } from '@/src/config/copy';
 import type { JournalCategory, JournalPost } from '@/src/data/posts';
 import {
   computePostReadingTime,
@@ -49,6 +50,10 @@ interface JournalIndexProps {
   posts: JournalPost[];
 }
 
+/**
+ * Interactive Journal archive with URL-synced category filter, instant search,
+ * Grid/Index layout toggle, fine-pointer hover preview, and incremental loading.
+ */
 export function JournalIndex({ posts }: JournalIndexProps) {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -179,13 +184,12 @@ export function JournalIndex({ posts }: JournalIndexProps) {
       <header className="pb-10 lg:pb-12 border-b border-hairline">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-end">
           <div className="lg:col-span-7">
-            <p className="gallery-label text-ink-soft">
-              Publication ·{' '}
-              <span className="tabular-nums">
-                {posts.length} {posts.length === 1 ? 'entry' : 'entries'}
-              </span>
+            <p className="gallery-label text-ink-soft tabular-nums">
+              {copy.journal.publicationEyebrow(posts.length)}
             </p>
-            <h1 className="gallery-h1 mt-4 text-ink">Journal</h1>
+            <h1 className="gallery-h1 mt-4 text-ink">
+              {copy.nav.items.journal}
+            </h1>
             <p className="mt-4 max-w-[54ch] text-ink-soft leading-[1.68]">
               Quiet notes on Odisha’s scroll painting tradition, natural pigment
               craft, and living with Patachitra.
@@ -194,7 +198,7 @@ export function JournalIndex({ posts }: JournalIndexProps) {
 
           {/* Masthead Category Index with counts (unboxed typographic index) */}
           <nav
-            aria-label="Journal categories index"
+            aria-label={copy.journal.categoriesNavAriaLabel}
             className="lg:col-span-5 lg:justify-self-end w-full lg:w-auto"
           >
             <ul className="flex flex-wrap items-center gap-x-6 gap-y-2 border-t lg:border-t-0 border-hairline pt-4 lg:pt-0 text-sm">
@@ -234,7 +238,7 @@ export function JournalIndex({ posts }: JournalIndexProps) {
           {/* Category buttons synced to URL */}
           <div
             role="group"
-            aria-label="Filter journal entries by category"
+            aria-label={copy.journal.categoryGroupAriaLabel}
             className="flex items-center gap-1.5 overflow-x-auto no-scrollbar"
           >
             {FILTER_OPTIONS.map((option) => {
@@ -269,8 +273,8 @@ export function JournalIndex({ posts }: JournalIndexProps) {
                 type="search"
                 value={searchText}
                 onChange={(e) => setSearchText(e.target.value)}
-                aria-label="Search journal stories"
-                placeholder="Search…"
+                aria-label={copy.journal.searchAriaLabel}
+                placeholder={copy.journal.searchPlaceholder}
                 className="w-full min-h-[40px] rounded-[2px] border border-hairline bg-paper pl-8 pr-7 py-1.5 text-sm text-ink placeholder:text-ink-soft/65 focus:border-vermilion focus:outline-none transition-colors"
               />
               {searchText.length > 0 && (
@@ -280,7 +284,7 @@ export function JournalIndex({ posts }: JournalIndexProps) {
                     setSearchText('');
                     updateUrl({ q: '' });
                   }}
-                  aria-label="Clear search"
+                  aria-label={copy.journal.clearSearchAriaLabel}
                   className="absolute right-1.5 top-1/2 -translate-y-1/2 inline-flex h-8 w-8 items-center justify-center text-ink-soft hover:text-vermilion cursor-pointer"
                 >
                   <X className="h-3.5 w-3.5" aria-hidden="true" />
@@ -291,7 +295,7 @@ export function JournalIndex({ posts }: JournalIndexProps) {
             {/* Segmented Grid / Index switch synced to ?view= */}
             <div
               role="group"
-              aria-label="Archive layout view"
+              aria-label={copy.journal.viewSwitchAriaLabel}
               className="inline-flex items-center rounded-[2px] border border-hairline bg-paper p-0.5 shrink-0"
             >
               <button
@@ -306,7 +310,7 @@ export function JournalIndex({ posts }: JournalIndexProps) {
                 )}
               >
                 <LayoutGrid className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Grid</span>
+                <span>{copy.journal.viewGrid}</span>
               </button>
               <button
                 type="button"
@@ -320,7 +324,7 @@ export function JournalIndex({ posts }: JournalIndexProps) {
                 )}
               >
                 <List className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Index</span>
+                <span>{copy.journal.viewIndex}</span>
               </button>
             </div>
           </div>
@@ -335,12 +339,11 @@ export function JournalIndex({ posts }: JournalIndexProps) {
           className="gallery-label text-ink-soft tabular-nums"
         >
           {filteredPosts.length === 0
-            ? 'No matching stories'
-            : `Showing ${
-                (featuredPost ? 1 : 0) + visibleArchivePosts.length
-              } of ${filteredPosts.length} ${
-                filteredPosts.length === 1 ? 'story' : 'stories'
-              }`}
+            ? copy.journal.noMatchingStories
+            : copy.journal.showingCount(
+                (featuredPost ? 1 : 0) + visibleArchivePosts.length,
+                filteredPosts.length
+              )}
         </p>
 
         {hasActiveFilter && (
@@ -349,7 +352,7 @@ export function JournalIndex({ posts }: JournalIndexProps) {
             onClick={handleResetFilters}
             className="text-xs text-ink-soft hover:text-vermilion underline underline-offset-4 cursor-pointer min-h-[36px] px-1"
           >
-            Reset filters
+            {copy.journal.resetFilters}
           </button>
         )}
       </div>
@@ -357,20 +360,21 @@ export function JournalIndex({ posts }: JournalIndexProps) {
       {/* Designed Empty State */}
       {filteredPosts.length === 0 && (
         <div className="mt-8 rounded-[2px] border border-hairline bg-paper-deep/45 px-6 py-16 sm:py-20 text-center">
-          <p className="gallery-label text-ink-soft">No stories found</p>
+          <p className="gallery-label text-ink-soft">
+            {copy.journal.emptyEyebrow}
+          </p>
           <h2 className="mt-3 font-serif text-2xl sm:text-3xl font-light text-ink">
-            Nothing matches “{searchText.trim() || urlState.category}”
+            {copy.journal.emptyHeading(searchText.trim() || urlState.category)}
           </h2>
           <p className="mt-3 text-sm text-ink-soft max-w-[42ch] mx-auto leading-relaxed">
-            Try a broader term such as cloth, pigments, Jagannath, or clear the
-            active category to read the full archive.
+            {copy.journal.emptyBody}
           </p>
           <button
             type="button"
             onClick={handleResetFilters}
             className="mt-6 inline-flex items-center justify-center min-h-[44px] px-6 py-2.5 rounded-[2px] bg-ink text-paper text-sm font-medium hover:bg-vermilion transition-colors cursor-pointer"
           >
-            View all stories
+            {copy.journal.viewAllStories}
           </button>
         </div>
       )}
@@ -378,7 +382,7 @@ export function JournalIndex({ posts }: JournalIndexProps) {
       {/* Featured Story (asymmetric large layout, pata-border reveal on hover) */}
       {featuredPost && featuredHero && (
         <article className="py-10 lg:py-14 border-b border-hairline">
-          <CursorZone label="View">
+          <CursorZone label={copy.common.view}>
             <Link
               href={`/journal/${featuredPost.slug}`}
               className="group grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-14 items-center"
@@ -396,7 +400,7 @@ export function JournalIndex({ posts }: JournalIndexProps) {
                     w={featuredHero.w}
                     h={featuredHero.h}
                     seed={featuredPost.slug}
-                    dimensionsLabel="Featured story"
+                    dimensionsLabel={copy.journal.featuredImageLabel}
                     priority
                     ambient
                   />
@@ -405,7 +409,9 @@ export function JournalIndex({ posts }: JournalIndexProps) {
 
               <div className="lg:col-span-5">
                 <div className="flex flex-wrap items-center gap-2.5 gallery-label text-ink-soft">
-                  <span className="text-vermilion">Featured</span>
+                  <span className="text-vermilion">
+                    {copy.journal.featuredBadge}
+                  </span>
                   <span aria-hidden="true">·</span>
                   <span>{featuredPost.category}</span>
                   {featuredDate && (
@@ -418,7 +424,7 @@ export function JournalIndex({ posts }: JournalIndexProps) {
                   )}
                   <span aria-hidden="true">·</span>
                   <span className="tabular-nums">
-                    {computePostReadingTime(featuredPost)} min read
+                    {copy.common.minRead(computePostReadingTime(featuredPost))}
                   </span>
                 </div>
 
@@ -431,7 +437,7 @@ export function JournalIndex({ posts }: JournalIndexProps) {
                 </p>
 
                 <span className="mt-7 inline-flex items-center gap-2 text-sm font-medium text-ink border-b border-hairline pb-1 group-hover:border-vermilion group-hover:text-vermilion transition-colors">
-                  <span>Read the story</span>
+                  <span>{copy.journal.readStory}</span>
                   <ArrowRight
                     className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5"
                     aria-hidden="true"
@@ -445,7 +451,10 @@ export function JournalIndex({ posts }: JournalIndexProps) {
 
       {/* Archive Section: Grid or Index */}
       {visibleArchivePosts.length > 0 && (
-        <section aria-label="Journal archive" className="pt-12 lg:pt-16">
+        <section
+          aria-label={copy.journal.archiveAriaLabel}
+          className="pt-12 lg:pt-16"
+        >
           {urlState.view === 'grid' ? (
             <div
               className={cn(
@@ -485,7 +494,7 @@ export function JournalIndex({ posts }: JournalIndexProps) {
                     }
                     className="flex flex-col border-t border-hairline pt-6"
                   >
-                    <CursorZone label="View">
+                    <CursorZone label={copy.common.view}>
                       <Link
                         href={`/journal/${post.slug}`}
                         className="group flex flex-col flex-1"
@@ -514,7 +523,7 @@ export function JournalIndex({ posts }: JournalIndexProps) {
                           )}
                           <span aria-hidden="true">·</span>
                           <span className="tabular-nums">
-                            {minutes} min read
+                            {copy.common.minRead(minutes)}
                           </span>
                         </div>
 
@@ -527,7 +536,7 @@ export function JournalIndex({ posts }: JournalIndexProps) {
                         </p>
 
                         <span className="mt-5 inline-flex items-center gap-2 text-sm font-medium text-ink border-b border-hairline pb-1 self-start group-hover:border-vermilion group-hover:text-vermilion transition-colors">
-                          <span>Read the story</span>
+                          <span>{copy.journal.readStory}</span>
                           <ArrowRight
                             className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5"
                             aria-hidden="true"
@@ -612,7 +621,7 @@ export function JournalIndex({ posts }: JournalIndexProps) {
                               <span aria-hidden="true">·</span>
                             </>
                           )}
-                          <span>{minutes} min read</span>
+                          <span>{copy.common.minRead(minutes)}</span>
                           <ArrowRight
                             className="h-4 w-4 text-ink-soft group-hover:text-vermilion transition-transform duration-200 group-hover:translate-x-0.5 shrink-0"
                             aria-hidden="true"
@@ -654,8 +663,7 @@ export function JournalIndex({ posts }: JournalIndexProps) {
           {remainingCount > 0 && (
             <div className="mt-14 pt-8 border-t border-hairline flex flex-col sm:flex-row items-center justify-between gap-4">
               <p className="text-sm text-ink-soft tabular-nums">
-                {remainingCount} more{' '}
-                {remainingCount === 1 ? 'story' : 'stories'} in this archive
+                {copy.journal.moreInArchive(remainingCount)}
               </p>
               <button
                 type="button"
@@ -664,7 +672,7 @@ export function JournalIndex({ posts }: JournalIndexProps) {
                 }
                 className="inline-flex items-center justify-center gap-2 min-h-[46px] px-7 py-2.5 rounded-[2px] border border-ink bg-paper text-sm font-medium text-ink hover:bg-ink hover:text-paper transition-colors cursor-pointer whitespace-nowrap"
               >
-                Load more stories
+                {copy.journal.loadMore}
               </button>
             </div>
           )}

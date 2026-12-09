@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
+import { copy } from '@/src/config/copy';
 import type { Artwork } from '@/src/data/artworks';
 import { ArtworkCard } from '@/src/components/art/ArtworkCard';
 import { CursorZone } from '@/src/components/ui/CursorLabel';
@@ -21,7 +22,9 @@ export function FeaturedWorksSection({ artworks }: FeaturedWorksSectionProps) {
       <div className="gallery-container">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-12 lg:mb-16">
           <div>
-            <p className="gallery-label text-ink-soft">Selected works</p>
+            <p className="gallery-label text-ink-soft">
+              {copy.sections.featuredWorks.eyebrow}
+            </p>
             <h2 id="featured-works-heading" className="gallery-h2 mt-3 text-ink">
               On the gallery wall
             </h2>
@@ -31,7 +34,7 @@ export function FeaturedWorksSection({ artworks }: FeaturedWorksSectionProps) {
             href="/artworks"
             className="inline-flex items-center gap-2 min-h-[44px] text-sm font-medium text-ink border-b border-hairline hover:border-vermilion hover:text-vermilion transition-colors self-start sm:self-auto whitespace-nowrap shrink-0"
           >
-            All artworks
+            {copy.sections.featuredWorks.allArtworks}
             <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </Link>
         </div>
@@ -62,10 +65,10 @@ export function FeaturedWorksSection({ artworks }: FeaturedWorksSectionProps) {
 
         {/* Mobile/Tablet (< 1024px): Horizontally scrollable/draggable card row */}
         <div className="lg:hidden">
-          <CursorZone label="Drag">
+          <CursorZone label={copy.common.drag}>
             <div
               role="region"
-              aria-label="Featured artworks carousel"
+              aria-label={copy.sections.featuredWorks.carouselAriaLabel}
               tabIndex={0}
               className="flex gap-6 overflow-x-auto snap-x snap-mandatory no-scrollbar -mx-4 px-4 sm:-mx-6 sm:px-6 pb-2"
             >
@@ -80,7 +83,7 @@ export function FeaturedWorksSection({ artworks }: FeaturedWorksSectionProps) {
             </div>
           </CursorZone>
           <p className="mt-4 text-xs text-ink-soft">
-            Swipe across to view featured paintings
+            {copy.sections.featuredWorks.swipeHint}
           </p>
         </div>
       </div>

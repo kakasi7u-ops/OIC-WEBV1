@@ -13,6 +13,7 @@ import {
 import { motion } from 'motion/react';
 import { Heart } from 'lucide-react';
 import { siteConfig } from '@/src/config/site';
+import { copy } from '@/src/config/copy';
 import { EASE_GALLERY } from '@/src/lib/motion';
 import { usePrefersReducedMotion } from '@/src/lib/usePrefersReducedMotion';
 import { useShortlist } from '@/src/components/shortlist/ShortlistProvider';
@@ -22,6 +23,10 @@ import { MobileSheet } from './MobileSheet';
 import { CapsuleReadingProgress } from './CapsuleReadingProgress';
 import { cn } from '@/lib/utils';
 
+/**
+ * Floating gallery capsule navigation for desktop (`>= 1024px`) paired with
+ * the in-place morphing `MobileSheet` below `1024px`.
+ */
 export function Nav() {
   const pathname = usePathname();
   const prefersReducedMotion = usePrefersReducedMotion();
@@ -200,7 +205,7 @@ export function Nav() {
         href="#main-content"
         className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[60] focus:rounded-full focus:bg-ink focus:px-5 focus:py-2.5 focus:text-sm focus:text-paper focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-vermilion"
       >
-        Skip to main content
+        {copy.common.skipToMain}
       </a>
 
       {/* Desktop Floating Capsule Navigation (>= 1024px) */}
@@ -292,7 +297,7 @@ export function Nav() {
                 <button
                   type="button"
                   onClick={openShortlist}
-                  aria-label={`Open shortlist (${shortlistCount} saved)`}
+                  aria-label={copy.nav.shortlistBadgeAriaLabel(shortlistCount)}
                   className={cn(
                     'inline-flex items-center justify-center gap-1.5 rounded-full border border-hairline bg-paper-deep/90 text-ink text-xs font-medium tabular-nums hover:border-vermilion hover:text-vermilion transition-colors duration-200 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-vermilion',
                     compressed ? 'h-[44px] px-3.5' : 'h-[48px] px-4'
@@ -313,7 +318,7 @@ export function Nav() {
                   compressed ? 'h-[44px] px-5' : 'h-[48px] px-6'
                 )}
               >
-                Enquire
+                {copy.nav.enquire}
               </Link>
             </motion.div>
           </div>

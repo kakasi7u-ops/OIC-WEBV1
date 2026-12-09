@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { copy } from '@/src/config/copy';
 import { siteConfig, type SiteConfig } from '@/src/config/site';
 import { buildWhatsAppUrl } from './gallery';
 
@@ -44,30 +45,30 @@ export const enquirySchema = z
     name: z
       .string()
       .trim()
-      .min(2, 'Please enter your name (at least 2 characters).')
-      .max(120, 'Name must be under 120 characters.'),
+      .min(2, copy.enquiryForm.validation.nameTooShort)
+      .max(120, copy.enquiryForm.validation.nameTooLong),
     phone: z
       .string()
       .trim()
-      .max(30, 'Phone number is too long.')
+      .max(30, copy.enquiryForm.validation.phoneTooLong)
       .refine(
         (val) => val === '' || /^[+\d\s()-]{7,25}$/.test(val),
-        'Please enter a valid phone number.'
+        copy.enquiryForm.validation.phoneInvalid
       ),
     email: z
       .string()
       .trim()
-      .max(160, 'Email address is too long.')
+      .max(160, copy.enquiryForm.validation.emailTooLong)
       .refine(
         (val) => val === '' || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val),
-        'Please enter a valid email address.'
+        copy.enquiryForm.validation.emailInvalid
       ),
     enquiryType: z.enum(ENQUIRY_TYPES),
     artwork: z.string().trim().max(200).optional().default(''),
     artworkSlugs: z.array(z.string().trim().min(1).max(120)).max(24).optional(),
     message: z.string().trim().max(2000).optional().default(''),
     consent: z.boolean().refine((val) => val === true, {
-      message: 'Please confirm that we may contact you regarding this enquiry.',
+      message: copy.enquiryForm.validation.consentRequired,
     }),
     // Honeypot field — must stay empty
     website: z.string().optional().default(''),
@@ -77,12 +78,12 @@ export const enquirySchema = z
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
         path: ['phone'],
-        message: 'Please share either a phone number or an email address.',
+        message: copy.enquiryForm.validation.contactRequiredPhone,
       });
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
         path: ['email'],
-        message: 'Please share either an email address or a phone number.',
+        message: copy.enquiryForm.validation.contactRequiredEmail,
       });
     }
   });
@@ -183,16 +184,13 @@ export async function submitEnquiry(
 
     return {
       status: 'error',
-      message:
-        payload?.error ||
-        'We could not save your enquiry right now. Please try again shortly.',
+      message: payload?.error || copy.enquiryForm.errors.saveFailed,
       summary,
     };
   } catch {
     return {
       status: 'error',
-      message:
-        'A connection issue prevented your enquiry from being saved. Please try again.',
+      message: copy.enquiryForm.errors.networkFailed,
       summary,
     };
   }

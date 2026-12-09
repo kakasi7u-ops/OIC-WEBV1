@@ -1,17 +1,23 @@
 'use client';
 
+import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { ArrowUpRight, Trash2, X } from 'lucide-react';
+import { copy } from '@/src/config/copy';
 import { siteConfig } from '@/src/config/site';
 import { buildWhatsAppUrl, formatDimensionsCm } from '@/src/lib/gallery';
 import { EASE_GALLERY } from '@/src/lib/motion';
 import { usePrefersReducedMotion } from '@/src/lib/usePrefersReducedMotion';
 import { useScrollControl } from '@/src/components/layout/SmoothScrollProvider';
 import { ArtImage } from '@/src/components/art/ArtImage';
-import { EnquireSheet } from '@/src/components/ui/EnquireSheet';
 import { useShortlist } from './ShortlistProvider';
+
+const EnquireSheet = dynamic(
+  () => import('@/src/components/ui/EnquireSheet').then((m) => m.EnquireSheet),
+  { ssr: false }
+);
 
 /**
  * Shortlist drawer: right slide-over on desktop (md+), bottom sheet on mobile (<768px).
@@ -25,6 +31,7 @@ export function ShortlistSheet() {
   const { lockScroll, unlockScroll } = useScrollControl();
 
   const [enquireOpen, setEnquireOpen] = useState(false);
+  const [enquireMounted, setEnquireMounted] = useState(false);
   const panelRef = useRef<HTMLDivElement>(null);
   const closeBtnRef = useRef<HTMLButtonElement>(null);
 
@@ -76,19 +83,17 @@ export function ShortlistSheet() {
   }, [sheetOpen, closeSheet]);
 
   const prefilledTitles = savedArtworks.map((a) => a.title).join(', ');
+  const whatsappLines = savedArtworks
+    .map((a) => `- ${a.title} (${formatDimensionsCm(a.dimensionsCm)})`)
+    .join('\n');
   const whatsappMessage =
-    count > 0
-      ? `Hi ${siteConfig.name}, I would like to enquire about these shortlisted Patachitra pieces:\n${savedArtworks
-          .map(
-            (a) => `- ${a.title} (${formatDimensionsCm(a.dimensionsCm)})`
-          )
-          .join('\n')}`
-      : '';
+    count > 0 ? copy.shortlist.whatsappMessage(siteConfig.name, whatsappLines) : '';
   const whatsappHref =
     count > 0 ? buildWhatsAppUrl(siteConfig.whatsapp, whatsappMessage) : null;
 
   const handleEnquireAll = () => {
     closeSheet();
+    setEnquireMounted(true);
     setEnquireOpen(true);
   };
 
@@ -137,14 +142,16 @@ export function ShortlistSheet() {
               {/* Header */}
               <div className="shrink-0 flex items-center justify-between gap-4 border-b border-hairline px-6 py-5">
                 <div>
-                  <p className="gallery-label text-ink-soft">Your shortlist</p>
+                  <p className="gallery-label text-ink-soft">
+                    {copy.shortlist.eyebrow}
+                  </p>
                   <h2
                     id="shortlist-sheet-heading"
                     className="mt-1 font-serif text-2xl font-light text-ink tabular-nums"
                   >
                     {count === 0
-                      ? 'No saved pieces'
-                      : `${count} ${count === 1 ? 'piece' : 'pieces'} saved`}
+                      ? copy.shortlist.emptyHeading
+                      : copy.shortlist.countHeading(count)}
                   </h2>
                 </div>
 
@@ -152,10 +159,10 @@ export function ShortlistSheet() {
                   ref={closeBtnRef}
                   type="button"
                   onClick={closeSheet}
-                  aria-label="Close shortlist"
+                  aria-label={copy.shortlist.closeAriaLabel}
                   className="inline-flex items-center gap-1.5 min-h-[44px] px-2 text-xs uppercase tracking-[0.14em] text-ink-soft hover:text-vermilion transition-colors cursor-pointer"
                 >
-                  <span>Close</span>
+                  <span>{copy.common.close}</span>
                   <X className="h-4 w-4" aria-hidden="true" />
                 </button>
               </div>
@@ -165,15 +172,14 @@ export function ShortlistSheet() {
                 {count === 0 ? (
                   <div className="py-10 text-center space-y-4">
                     <p className="text-sm text-ink-soft max-w-[30ch] mx-auto leading-relaxed">
-                      Save pieces as you browse to compare them side by side or
-                      enquire about several paintings in a single note.
+                      {copy.shortlist.emptyBody}
                     </p>
                     <Link
                       href="/artworks"
                       onClick={closeSheet}
                       className="inline-flex items-center justify-center min-h-[44px] px-5 py-2.5 rounded-[2px] border border-hairline text-sm font-medium text-ink hover:border-vermilion hover:text-vermilion transition-colors"
                     >
-                      Browse artworks
+                      {copy.common.browseArtworks}
                     </Link>
                   </div>
                 ) : (
@@ -220,7 +226,7 @@ export function ShortlistSheet() {
                           <button
                             type="button"
                             onClick={() => remove(piece.slug)}
-                            aria-label={`Remove ${piece.title} from shortlist`}
+                            aria-label={copy.shortlist.removeAriaLabel(piece.title)}
                             className="inline-flex items-center justify-center h-[44px] w-[44px] shrink-0 text-ink-soft hover:text-vermilion transition-colors cursor-pointer"
                           >
                             <Trash2 className="h-4 w-4" aria-hidden="true" />
@@ -241,8 +247,8 @@ export function ShortlistSheet() {
                     className="w-full inline-flex items-center justify-center min-h-[48px] px-6 py-3 rounded-[2px] bg-vermilion text-paper text-sm font-medium tracking-[0.03em] hover:bg-ink active:translate-y-px transition-[background-color,transform] duration-200 cursor-pointer"
                   >
                     {count === 1
-                      ? 'Enquire about this piece'
-                      : `Enquire about these ${count} pieces`}
+                      ? copy.shortlist.enquireSingle
+                      : copy.shortlist.enquireMultiple(count)}
                   </button>
 
                   {whatsappHref && (
@@ -252,7 +258,7 @@ export function ShortlistSheet() {
                       rel="noopener noreferrer"
                       className="w-full inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-2.5 rounded-[2px] border border-hairline bg-paper text-sm font-medium text-ink hover:border-ink transition-colors"
                     >
-                      <span>Share shortlist on WhatsApp</span>
+                      <span>{copy.shortlist.shareWhatsapp}</span>
                       <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
                     </a>
                   )}
@@ -263,7 +269,7 @@ export function ShortlistSheet() {
                       onClick={clear}
                       className="min-h-[36px] px-3 text-xs text-ink-soft hover:text-vermilion underline underline-offset-4 transition-colors cursor-pointer"
                     >
-                      Clear shortlist
+                      {copy.shortlist.clearShortlist}
                     </button>
                   </div>
                 </div>
@@ -273,17 +279,19 @@ export function ShortlistSheet() {
         )}
       </AnimatePresence>
 
-      {/* Reuse existing EnquireSheet & submitEnquiry() with shortlisted titles + slugs */}
-      <EnquireSheet
-        open={enquireOpen}
-        onClose={() => setEnquireOpen(false)}
-        artworkTitle={prefilledTitles}
-        artworkDimensions={
-          count > 1 ? `${count} shortlisted pieces` : undefined
-        }
-        artworkSlugs={slugs}
-        defaultEnquiryType="Buy an artwork"
-      />
+      {/* Lazily mount EnquireSheet only after user opens it to keep initial bundle lean */}
+      {enquireMounted && (
+        <EnquireSheet
+          open={enquireOpen}
+          onClose={() => setEnquireOpen(false)}
+          artworkTitle={prefilledTitles}
+          artworkDimensions={
+            count > 1 ? copy.shortlist.shortlistedDimensionsLabel(count) : undefined
+          }
+          artworkSlugs={slugs}
+          defaultEnquiryType="Buy an artwork"
+        />
+      )}
     </>
   );
 }

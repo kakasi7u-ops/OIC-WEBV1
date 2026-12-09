@@ -11,6 +11,7 @@ import {
   ZoomOut,
 } from 'lucide-react';
 import type { ArtworkImage } from '@/src/data/artworks';
+import { copy } from '@/src/config/copy';
 import { EASE_GALLERY } from '@/src/lib/motion';
 import { usePrefersReducedMotion } from '@/src/lib/usePrefersReducedMotion';
 import { useScrollControl } from '@/src/components/layout/SmoothScrollProvider';
@@ -43,6 +44,10 @@ function getTouchDistance(t1: React.Touch, t2: React.Touch): number {
   return Math.hypot(dx, dy);
 }
 
+/**
+ * Full-screen zoomable artwork inspector supporting pinch/keyboard zoom,
+ * pan drag, arrow-key image stepping, scroll lock, and focus restoration.
+ */
 export function ArtworkLightbox({
   open,
   onClose,
@@ -267,7 +272,7 @@ export function ArtworkLightbox({
           ref={dialogRef}
           role="dialog"
           aria-modal="true"
-          aria-label={`Fullscreen view: ${title}`}
+          aria-label={copy.lightbox.dialogAriaLabel(title)}
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
@@ -283,7 +288,7 @@ export function ArtworkLightbox({
               <p className="text-xs text-ink-soft tabular-nums">
                 {dimensionsLabel}
                 {images.length > 1
-                  ? ` · Image ${activeIndex + 1} of ${images.length}`
+                  ? ` · ${copy.lightbox.imageCounter(activeIndex + 1, images.length)}`
                   : ''}
               </p>
             </div>
@@ -293,7 +298,7 @@ export function ArtworkLightbox({
                 type="button"
                 onClick={zoomOut}
                 disabled={zoom <= MIN_ZOOM}
-                aria-label="Zoom out"
+                aria-label={copy.lightbox.zoomOutAriaLabel}
                 className="inline-flex h-10 w-10 items-center justify-center rounded-[2px] border border-hairline text-ink hover:border-ink disabled:opacity-40 transition-colors cursor-pointer"
               >
                 <ZoomOut className="h-4 w-4" aria-hidden="true" />
@@ -307,7 +312,7 @@ export function ArtworkLightbox({
                 type="button"
                 onClick={zoomIn}
                 disabled={zoom >= MAX_ZOOM}
-                aria-label="Zoom in"
+                aria-label={copy.lightbox.zoomInAriaLabel}
                 className="inline-flex h-10 w-10 items-center justify-center rounded-[2px] border border-hairline text-ink hover:border-ink disabled:opacity-40 transition-colors cursor-pointer"
               >
                 <ZoomIn className="h-4 w-4" aria-hidden="true" />
@@ -317,7 +322,7 @@ export function ArtworkLightbox({
                 <button
                   type="button"
                   onClick={resetView}
-                  aria-label="Reset zoom"
+                  aria-label={copy.lightbox.resetZoomAriaLabel}
                   className="inline-flex h-10 w-10 items-center justify-center rounded-[2px] border border-hairline text-ink hover:border-ink transition-colors cursor-pointer"
                 >
                   <RotateCcw className="h-4 w-4" aria-hidden="true" />
@@ -328,10 +333,10 @@ export function ArtworkLightbox({
                 ref={closeBtnRef}
                 type="button"
                 onClick={handleClose}
-                aria-label="Close fullscreen view"
+                aria-label={copy.lightbox.closeAriaLabel}
                 className="ml-2 inline-flex items-center gap-1.5 min-h-[44px] px-3 rounded-[2px] border border-hairline text-xs uppercase tracking-[0.14em] text-ink hover:border-vermilion hover:text-vermilion transition-colors cursor-pointer"
               >
-                <span>Close</span>
+                <span>{copy.common.close}</span>
                 <X className="h-4 w-4" aria-hidden="true" />
               </button>
             </div>
@@ -356,7 +361,7 @@ export function ArtworkLightbox({
                 <button
                   type="button"
                   onClick={goPrev}
-                  aria-label="Previous artwork image"
+                  aria-label={copy.lightbox.prevImageAriaLabel}
                   className="absolute left-3 sm:left-6 z-20 inline-flex h-11 w-11 items-center justify-center rounded-[2px] border border-hairline bg-paper/90 text-ink hover:border-vermilion hover:text-vermilion transition-colors cursor-pointer"
                 >
                   <ChevronLeft className="h-5 w-5" aria-hidden="true" />
@@ -364,7 +369,7 @@ export function ArtworkLightbox({
                 <button
                   type="button"
                   onClick={goNext}
-                  aria-label="Next artwork image"
+                  aria-label={copy.lightbox.nextImageAriaLabel}
                   className="absolute right-3 sm:right-6 z-20 inline-flex h-11 w-11 items-center justify-center rounded-[2px] border border-hairline bg-paper/90 text-ink hover:border-vermilion hover:text-vermilion transition-colors cursor-pointer"
                 >
                   <ChevronRight className="h-5 w-5" aria-hidden="true" />
@@ -395,10 +400,7 @@ export function ArtworkLightbox({
 
           {/* Quiet hint footer */}
           <div className="border-t border-hairline px-4 sm:px-8 py-2.5 flex items-center justify-between text-xs text-ink-soft">
-            <span>
-              Pinch or use + / − to zoom · Double-click to toggle 200% · Esc to
-              close
-            </span>
+            <span>{copy.lightbox.hint}</span>
             <span className="tabular-nums">{Math.round(zoom * 100)}%</span>
           </div>
         </motion.div>

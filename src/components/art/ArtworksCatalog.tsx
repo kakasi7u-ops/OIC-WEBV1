@@ -17,6 +17,7 @@ import {
   type SizeBucket,
 } from '@/src/lib/gallery';
 import { EASE_GALLERY } from '@/src/lib/motion';
+import { copy } from '@/src/config/copy';
 import { usePrefersReducedMotion } from '@/src/lib/usePrefersReducedMotion';
 import { ArtworkCard } from './ArtworkCard';
 import { PataBorder } from './PataBorder';
@@ -28,24 +29,28 @@ interface ArtworksCatalogProps {
 }
 
 const STATUS_OPTIONS: { value: ArtworkStatus | 'all'; label: string }[] = [
-  { value: 'all', label: 'All' },
-  { value: 'available', label: 'Available' },
-  { value: 'reserved', label: 'Reserved' },
-  { value: 'sold', label: 'Sold' },
+  { value: 'all', label: copy.catalog.statusOptions.all },
+  { value: 'available', label: copy.catalog.statusOptions.available },
+  { value: 'reserved', label: copy.catalog.statusOptions.reserved },
+  { value: 'sold', label: copy.catalog.statusOptions.sold },
 ];
 
 const SIZE_OPTIONS: { value: SizeBucket | 'all'; label: string }[] = [
-  { value: 'all', label: 'All sizes' },
-  { value: 'small', label: 'Small' },
-  { value: 'medium', label: 'Medium' },
-  { value: 'large', label: 'Large' },
+  { value: 'all', label: copy.catalog.sizeOptions.all },
+  { value: 'small', label: copy.catalog.sizeOptions.small },
+  { value: 'medium', label: copy.catalog.sizeOptions.medium },
+  { value: 'large', label: copy.catalog.sizeOptions.large },
 ];
 
 const SORT_OPTIONS: { value: ArtworkSort; label: string }[] = [
-  { value: 'featured', label: 'Featured' },
-  { value: 'newest', label: 'Newest' },
+  { value: 'featured', label: copy.catalog.sortOptions.featured },
+  { value: 'newest', label: copy.catalog.sortOptions.newest },
 ];
 
+/**
+ * URL-synchronised filterable Patachitra catalogue with sticky theme/availability/size
+ * controls and live result count announcements.
+ */
 export function ArtworksCatalog({
   artworks,
   categories,
@@ -108,7 +113,7 @@ export function ArtworksCatalog({
           <div className="flex items-center justify-between gap-3">
             <div
               role="group"
-              aria-label="Filter by theme"
+              aria-label={copy.catalog.themeFilterAriaLabel}
               className="flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5 -mx-1 px-1"
             >
               <button
@@ -117,7 +122,7 @@ export function ArtworksCatalog({
                 onClick={() => updateFilters({ category: 'all' })}
                 className={chipClass(filters.category === 'all')}
               >
-                All themes
+                {copy.catalog.allThemes}
               </button>
               {categories.map((cat) => {
                 const active = filters.category === cat.slug;
@@ -152,7 +157,7 @@ export function ArtworksCatalog({
               )}
             >
               <SlidersHorizontal className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Filter</span>
+              <span>{copy.catalog.filterButton}</span>
               {activeFilterCount > 0 && (
                 <span className="tabular-nums">({activeFilterCount})</span>
               )}
@@ -165,10 +170,12 @@ export function ArtworksCatalog({
               {/* Availability */}
               <div
                 role="group"
-                aria-label="Filter by availability"
+                aria-label={copy.catalog.availabilityFilterAriaLabel}
                 className="flex items-center gap-2"
               >
-                <span className="gallery-label text-ink-soft mr-1">Status</span>
+                <span className="gallery-label text-ink-soft mr-1">
+                  {copy.catalog.statusLabel}
+                </span>
                 {STATUS_OPTIONS.map((opt) => (
                   <button
                     key={opt.value}
@@ -190,10 +197,12 @@ export function ArtworksCatalog({
               {/* Size */}
               <div
                 role="group"
-                aria-label="Filter by size"
+                aria-label={copy.catalog.sizeFilterAriaLabel}
                 className="flex items-center gap-2"
               >
-                <span className="gallery-label text-ink-soft mr-1">Size</span>
+                <span className="gallery-label text-ink-soft mr-1">
+                  {copy.catalog.sizeLabel}
+                </span>
                 {SIZE_OPTIONS.map((opt) => (
                   <button
                     key={opt.value}
@@ -222,14 +231,14 @@ export function ArtworksCatalog({
                   className="inline-flex items-center gap-1 min-h-[32px] text-xs text-vermilion hover:text-ink transition-colors cursor-pointer whitespace-nowrap"
                 >
                   <X className="h-3.5 w-3.5" aria-hidden="true" />
-                  Clear filters
+                  {copy.catalog.clearFilters}
                 </button>
               )}
 
               <label className="flex items-center gap-2 text-xs text-ink-soft">
-                <span className="gallery-label">Sort</span>
+                <span className="gallery-label">{copy.catalog.sortLabel}</span>
                 <select
-                  aria-label="Sort artworks"
+                  aria-label={copy.catalog.sortAriaLabel}
                   value={filters.sort}
                   onChange={(e) =>
                     updateFilters({ sort: e.target.value as ArtworkSort })
@@ -255,7 +264,7 @@ export function ArtworksCatalog({
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <label className="block">
                   <span className="gallery-label text-ink-soft block mb-1.5">
-                    Availability
+                    {copy.catalog.availabilityLabel}
                   </span>
                   <select
                     value={filters.status}
@@ -276,7 +285,7 @@ export function ArtworksCatalog({
 
                 <label className="block">
                   <span className="gallery-label text-ink-soft block mb-1.5">
-                    Size
+                    {copy.catalog.sizeLabel}
                   </span>
                   <select
                     value={filters.size}
@@ -297,7 +306,7 @@ export function ArtworksCatalog({
 
                 <label className="block">
                   <span className="gallery-label text-ink-soft block mb-1.5">
-                    Sort
+                    {copy.catalog.sortLabel}
                   </span>
                   <select
                     value={filters.sort}
@@ -322,7 +331,7 @@ export function ArtworksCatalog({
                   className="inline-flex items-center gap-1.5 min-h-[40px] text-xs font-medium text-vermilion hover:text-ink cursor-pointer"
                 >
                   <X className="h-3.5 w-3.5" aria-hidden="true" />
-                  Clear all filters
+                  {copy.catalog.clearAllFilters}
                 </button>
               )}
             </div>
@@ -338,22 +347,21 @@ export function ArtworksCatalog({
             aria-live="polite"
             className="text-sm text-ink-soft tabular-nums"
           >
-            Showing <strong className="font-medium text-ink">{results.length}</strong>{' '}
-            {results.length === 1 ? 'artwork' : 'artworks'}
-            {activeCategoryName ? ` in ${activeCategoryName}` : ''}
+            {copy.catalog.resultSummary(results.length, activeCategoryName)}
           </p>
         </div>
 
         {results.length === 0 ? (
           <div className="py-16 sm:py-24 max-w-xl mx-auto text-center">
             <PataBorder variant="divider" className="mb-10" />
-            <p className="gallery-label text-ink-soft">No matching works</p>
+            <p className="gallery-label text-ink-soft">
+              {copy.catalog.emptyEyebrow}
+            </p>
             <h2 className="mt-3 font-serif text-3xl font-light text-ink">
-              No paintings match these filters.
+              {copy.catalog.emptyHeading}
             </h2>
             <p className="mt-3 text-sm sm:text-base text-ink-soft">
-              Try widening your availability or size selection, or reset all
-              filters to browse the full collection.
+              {copy.catalog.emptyBody}
             </p>
             <div className="mt-8">
               <button
@@ -361,7 +369,7 @@ export function ArtworksCatalog({
                 onClick={resetFilters}
                 className="inline-flex items-center justify-center min-h-[44px] px-6 py-2.5 rounded-[2px] bg-vermilion text-paper text-sm font-medium hover:bg-ink transition-colors cursor-pointer"
               >
-                Reset filters
+                {copy.catalog.resetFilters}
               </button>
             </div>
           </div>

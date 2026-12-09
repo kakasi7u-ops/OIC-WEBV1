@@ -1,6 +1,7 @@
 import type { Artwork, ArtworkStatus } from '@/src/data/artworks';
 import { categories, type CategorySlug } from '@/src/data/categories';
 import type { JournalPost } from '@/src/data/posts';
+import { copy } from '@/src/config/copy';
 import type { SiteConfig } from '@/src/config/site';
 
 export type SizeBucket = 'small' | 'medium' | 'large';
@@ -34,7 +35,7 @@ export function formatDimensionsCm(dimensions: {
 
 export function formatPrice(price: number | null): string {
   if (price === null) {
-    return 'Price on request';
+    return copy.common.priceOnRequest;
   }
   return new Intl.NumberFormat('en-IN', {
     style: 'currency',

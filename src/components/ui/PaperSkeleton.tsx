@@ -1,18 +1,21 @@
 import { cn } from '@/lib/utils';
+import { copy } from '@/src/config/copy';
 
 interface PaperSkeletonProps {
   className?: string;
 }
 
+/** Subtle paper-toned loading placeholder block. */
 export function PaperSkeleton({ className }: PaperSkeletonProps) {
   return <div aria-hidden="true" className={cn('paper-skeleton', className)} />;
 }
 
+/** Loading skeleton for the artworks catalogue route. */
 export function CatalogLoadingSkeleton() {
   return (
     <div
       role="status"
-      aria-label="Loading collection"
+      aria-label={copy.loading.collectionAriaLabel}
       className="gallery-container py-12"
     >
       <div className="mb-8 flex gap-2 overflow-hidden">
@@ -33,11 +36,12 @@ export function CatalogLoadingSkeleton() {
   );
 }
 
+/** Loading skeleton for the journal archive route. */
 export function JournalLoadingSkeleton() {
   return (
     <div
       role="status"
-      aria-label="Loading journal entries"
+      aria-label={copy.loading.journalAriaLabel}
       className="space-y-10 py-8"
     >
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
@@ -53,11 +57,12 @@ export function JournalLoadingSkeleton() {
   );
 }
 
+/** Loading skeleton for the contact enquiry workspace. */
 export function FormLoadingSkeleton() {
   return (
     <div
       role="status"
-      aria-label="Loading enquiry form"
+      aria-label={copy.loading.formAriaLabel}
       className="space-y-4 py-4"
     >
       <PaperSkeleton className="h-11 w-full" />

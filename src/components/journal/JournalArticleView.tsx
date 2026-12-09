@@ -16,6 +16,8 @@ import {
   ChevronDown,
   Maximize2,
 } from 'lucide-react';
+import { copy } from '@/src/config/copy';
+import { siteConfig } from '@/src/config/site';
 import { artworks, type Artwork } from '@/src/data/artworks';
 import type { JournalPost } from '@/src/data/posts';
 import { formatDimensionsCm } from '@/src/lib/gallery';
@@ -31,7 +33,6 @@ import { useScrollControl } from '@/src/components/layout/SmoothScrollProvider';
 import { ArtImage } from '@/src/components/art/ArtImage';
 import { ArtworkCard } from '@/src/components/art/ArtworkCard';
 import { PataBorder } from '@/src/components/art/PataBorder';
-import { EnquireSheet } from '@/src/components/ui/EnquireSheet';
 import { JournalShareBar } from './JournalShareBar';
 import { cn } from '@/lib/utils';
 
@@ -58,6 +59,12 @@ const ArtworkLightbox = dynamic(
   { ssr: false }
 );
 
+const EnquireSheet = dynamic(
+  () =>
+    import('@/src/components/ui/EnquireSheet').then((mod) => mod.EnquireSheet),
+  { ssr: false }
+);
+
 interface JournalArticleViewProps {
   post: JournalPost;
   allPosts: JournalPost[];
@@ -72,6 +79,10 @@ interface ActiveEnquiryState {
   slugs?: string[];
 }
 
+/**
+ * Museum-publication article layout with sticky TOC scrollspy, quiet reading
+ * column, shared Lightbox, and lazy-loaded EnquireSheet.
+ */
 export function JournalArticleView({
   post,
   allPosts,
@@ -120,6 +131,7 @@ export function JournalArticleView({
   const lightboxReturnRef = useRef<HTMLElement | null>(null);
 
   // Shared EnquireSheet state (used by "Artwork in focus" blocks & closing CTA)
+  const [enquiryMounted, setEnquiryMounted] = useState(false);
   const [enquiryState, setEnquiryState] = useState<ActiveEnquiryState>({
     open: false,
     title: '',
@@ -205,6 +217,7 @@ export function JournalArticleView({
   const handleEnquireArtwork = useCallback(
     (artwork: Artwork, triggerEl: HTMLElement | null) => {
       enquiryReturnRef.current = triggerEl;
+      setEnquiryMounted(true);
       setEnquiryState({
         open: true,
         title: artwork.title,
@@ -218,6 +231,7 @@ export function JournalArticleView({
   const handleEnquireTheme = useCallback(
     (triggerEl: HTMLElement | null) => {
       enquiryReturnRef.current = triggerEl;
+      setEnquiryMounted(true);
       setEnquiryState({
         open: true,
         title: `${post.category} — ${post.title}`,
@@ -234,13 +248,16 @@ export function JournalArticleView({
       <article className="journal-print-article pt-28 sm:pt-36 pb-20 sm:pb-28 bg-paper">
         <div className="gallery-container">
           {/* Breadcrumb */}
-          <nav aria-label="Breadcrumb" className="mb-8 sm:mb-10 no-print">
+          <nav
+            aria-label={copy.journal.breadcrumbAriaLabel}
+            className="mb-8 sm:mb-10 no-print"
+          >
             <Link
               href="/journal"
               className="inline-flex items-center gap-2 min-h-[44px] text-sm text-ink-soft hover:text-vermilion transition-colors"
             >
               <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-              <span>All journal stories</span>
+              <span>{copy.journal.allJournalStories}</span>
             </Link>
           </nav>
 
@@ -257,7 +274,9 @@ export function JournalArticleView({
                 </>
               )}
               <span aria-hidden="true">·</span>
-              <span className="tabular-nums">{readingMinutes} min read</span>
+              <span className="tabular-nums">
+                {copy.common.minRead(readingMinutes)}
+              </span>
             </div>
 
             <h1 className="journal-article-h1 mt-4 sm:mt-5 text-ink">
@@ -270,7 +289,8 @@ export function JournalArticleView({
 
             {post.author && (
               <p className="mt-5 font-sans text-xs uppercase tracking-[0.14em] text-ink-soft">
-                By <span className="text-ink font-medium">{post.author}</span>
+                {copy.journal.byAuthor}{' '}
+                <span className="text-ink font-medium">{post.author}</span>
               </p>
             )}
 
@@ -286,7 +306,7 @@ export function JournalArticleView({
                     className="flex w-full items-center justify-between gap-4 min-h-[48px] px-4 py-3 text-left cursor-pointer"
                   >
                     <span className="gallery-label text-ink">
-                      In this story
+                      {copy.journal.inThisStory}
                     </span>
                     <ChevronDown
                       aria-hidden="true"
@@ -300,7 +320,7 @@ export function JournalArticleView({
                   {mobileTocOpen && (
                     <nav
                       id="mobile-story-toc"
-                      aria-label="In this story"
+                      aria-label={copy.journal.inThisStory}
                       className="border-t border-hairline px-4 py-3"
                     >
                       <ol className="space-y-1">
@@ -354,7 +374,7 @@ export function JournalArticleView({
                 <button
                   type="button"
                   onClick={(e) => handleOpenLightbox('hero', e.currentTarget)}
-                  aria-label={`Inspect lead image fullscreen: ${post.heroImage.alt}`}
+                  aria-label={copy.journal.inspectLeadAriaLabel(post.heroImage.alt)}
                   className="group relative block w-full text-left cursor-zoom-in focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-vermilion"
                 >
                   <ArtImage
@@ -372,7 +392,7 @@ export function JournalArticleView({
                     className="no-print absolute bottom-3.5 right-3.5 z-20 inline-flex items-center gap-1.5 rounded-[2px] border border-hairline bg-paper/95 px-2.5 py-1.5 font-sans text-[11px] font-medium uppercase tracking-[0.12em] text-ink opacity-90 group-hover:opacity-100 group-hover:border-vermilion group-hover:text-vermilion transition-colors"
                   >
                     <Maximize2 className="h-3 w-3" />
-                    <span>Inspect</span>
+                    <span>{copy.journal.inspect}</span>
                   </span>
                 </button>
               </PataBorder>
@@ -389,8 +409,13 @@ export function JournalArticleView({
             {/* Left Sticky Rail: Table of Contents */}
             <aside className="hidden xl:block sticky top-28 no-print">
               {headings.length > 0 && (
-                <nav aria-label="Table of contents" className="space-y-4">
-                  <p className="gallery-label text-ink-soft">In this story</p>
+                <nav
+                  aria-label={copy.journal.tocAriaLabel}
+                  className="space-y-4"
+                >
+                  <p className="gallery-label text-ink-soft">
+                    {copy.journal.inThisStory}
+                  </p>
                   <ol className="space-y-2 border-l border-hairline pl-4">
                     {headings.map((heading) => {
                       const isCurrent = activeHeadingId === heading.id;
@@ -450,7 +475,7 @@ export function JournalArticleView({
 
               {/* Print-only Source URL Footer */}
               <p className="journal-print-url">
-                Published in the Gallery OIC Journal — {resolvedPrintUrl}
+                {copy.journal.printSourceFooter(siteConfig.name, resolvedPrintUrl)}
               </p>
             </div>
 
@@ -475,13 +500,13 @@ export function JournalArticleView({
               <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
                 <div>
                   <p className="gallery-label text-ink-soft">
-                    Related paintings
+                    {copy.journal.fromTheGalleryEyebrow}
                   </p>
                   <h2
                     id="from-the-gallery-heading"
                     className="gallery-h2 mt-2 text-ink"
                   >
-                    From the gallery
+                    {copy.journal.fromTheGalleryHeading}
                   </h2>
                 </div>
 
@@ -489,7 +514,7 @@ export function JournalArticleView({
                   href="/artworks"
                   className="inline-flex items-center gap-2 min-h-[44px] text-sm font-medium text-ink border-b border-hairline hover:border-vermilion hover:text-vermilion transition-colors self-start sm:self-auto whitespace-nowrap"
                 >
-                  <span>Browse all artworks</span>
+                  <span>{copy.journal.browseAllArtworks}</span>
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </Link>
               </div>
@@ -517,13 +542,13 @@ export function JournalArticleView({
                   id="continue-reading-heading"
                   className="gallery-label text-ink-soft"
                 >
-                  Continue reading
+                  {copy.journal.continueReading}
                 </h2>
                 <Link
                   href="/journal"
                   className="inline-flex items-center gap-1.5 min-h-[44px] text-xs font-medium uppercase tracking-[0.12em] text-ink-soft hover:text-vermilion transition-colors whitespace-nowrap"
                 >
-                  <span>All stories</span>
+                  <span>{copy.journal.allStories}</span>
                   <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                 </Link>
               </div>
@@ -537,14 +562,14 @@ export function JournalArticleView({
                     >
                       <span className="inline-flex items-center gap-2 gallery-label text-ink-soft group-hover:text-vermilion transition-colors">
                         <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-                        <span>Previous story</span>
+                        <span>{copy.journal.previousStory}</span>
                       </span>
                       <p className="mt-3 font-serif text-2xl sm:text-3xl font-light leading-snug text-ink group-hover:text-vermilion transition-colors">
                         {prevPost.title}
                       </p>
                       <p className="mt-2 gallery-label text-ink-soft tabular-nums">
                         {prevPost.category} ·{' '}
-                        {computePostReadingTime(prevPost)} min read
+                        {copy.common.minRead(computePostReadingTime(prevPost))}
                       </p>
                     </Link>
                   )}
@@ -557,7 +582,7 @@ export function JournalArticleView({
                       className="group block border-t border-hairline pt-5 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-vermilion"
                     >
                       <span className="inline-flex items-center gap-2 gallery-label text-ink-soft group-hover:text-vermilion transition-colors">
-                        <span>Next story</span>
+                        <span>{copy.journal.nextStory}</span>
                         <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                       </span>
                       <p className="mt-3 font-serif text-2xl sm:text-3xl font-light leading-snug text-ink group-hover:text-vermilion transition-colors">
@@ -565,7 +590,7 @@ export function JournalArticleView({
                       </p>
                       <p className="mt-2 gallery-label text-ink-soft tabular-nums">
                         {nextPost.category} ·{' '}
-                        {computePostReadingTime(nextPost)} min read
+                        {copy.common.minRead(computePostReadingTime(nextPost))}
                       </p>
                     </Link>
                   )}
@@ -586,7 +611,7 @@ export function JournalArticleView({
                   id="story-enquiry-cta-heading"
                   className="mt-2 font-serif text-2xl sm:text-3xl font-light leading-snug text-ink"
                 >
-                  Interested in this theme?
+                  {copy.journal.closingCtaHeading}
                 </h2>
                 <p className="mt-2 text-sm sm:text-[0.9375rem] leading-relaxed text-ink-soft">
                   Write to the gallery in Bhubaneswar for available scrolls,
@@ -601,7 +626,7 @@ export function JournalArticleView({
                   onClick={(e) => handleEnquireTheme(e.currentTarget)}
                   className="inline-flex items-center justify-center gap-2 min-h-[48px] px-7 py-3 rounded-[2px] bg-vermilion text-paper text-sm font-medium tracking-[0.03em] hover:bg-ink active:translate-y-px transition-[color,background-color,transform] duration-200 cursor-pointer whitespace-nowrap"
                 >
-                  <span>Enquire</span>
+                  <span>{copy.journal.closingCtaButton}</span>
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </button>
               </div>
@@ -625,16 +650,18 @@ export function JournalArticleView({
         />
       )}
 
-      {/* Shared Slide-Over Enquiry Sheet */}
-      <EnquireSheet
-        open={enquiryState.open}
-        onClose={() => setEnquiryState((prev) => ({ ...prev, open: false }))}
-        artworkTitle={enquiryState.title}
-        artworkDimensions={enquiryState.dimensions}
-        artworkSlugs={enquiryState.slugs}
-        defaultEnquiryType="Buy an artwork"
-        returnFocusRef={enquiryReturnRef}
-      />
+      {/* Lazily mounted Slide-Over Enquiry Sheet */}
+      {enquiryMounted && (
+        <EnquireSheet
+          open={enquiryState.open}
+          onClose={() => setEnquiryState((prev) => ({ ...prev, open: false }))}
+          artworkTitle={enquiryState.title}
+          artworkDimensions={enquiryState.dimensions}
+          artworkSlugs={enquiryState.slugs}
+          defaultEnquiryType="Buy an artwork"
+          returnFocusRef={enquiryReturnRef}
+        />
+      )}
     </>
   );
 }

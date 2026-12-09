@@ -4,14 +4,15 @@ import Link from 'next/link';
 import { useState, type KeyboardEvent, type RefObject } from 'react';
 import { motion } from 'motion/react';
 import { ChevronDown } from 'lucide-react';
+import { copy } from '@/src/config/copy';
 import { cn } from '@/lib/utils';
 
 export const PRIMARY_NAV_ITEMS = [
-  { label: 'Artworks', href: '/artworks', hasPanel: true },
-  { label: 'Patachitra', href: '/patachitra', hasPanel: false },
-  { label: 'About', href: '/about', hasPanel: false },
-  { label: 'Journal', href: '/journal', hasPanel: false },
-  { label: 'Contact', href: '/contact', hasPanel: false },
+  { label: copy.nav.items.artworks, href: '/artworks', hasPanel: true },
+  { label: copy.nav.items.patachitra, href: '/patachitra', hasPanel: false },
+  { label: copy.nav.items.about, href: '/about', hasPanel: false },
+  { label: copy.nav.items.journal, href: '/journal', hasPanel: false },
+  { label: copy.nav.items.contact, href: '/contact', hasPanel: false },
 ] as const;
 
 interface NavLinksProps {
@@ -50,7 +51,7 @@ export function NavLinks({
 
   return (
     <nav
-      aria-label="Primary navigation"
+      aria-label={copy.nav.primaryAriaLabel}
       onMouseLeave={() => setHoveredHref(null)}
       className="flex items-center gap-1"
     >

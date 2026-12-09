@@ -1,6 +1,7 @@
 import type { Artwork } from '@/src/data/artworks';
 import type { Category } from '@/src/data/categories';
 import { siteConfig } from '@/src/config/site';
+import { copy } from '@/src/config/copy';
 import { formatDimensionsCm, formatPrice } from '@/src/lib/gallery';
 import { ArtImage } from './ArtImage';
 
@@ -22,12 +23,7 @@ export function ArtworkPrintSheet({
   const primaryImage = artwork.images[0];
   const dimensions = formatDimensionsCm(artwork.dimensionsCm);
   const priceText = formatPrice(artwork.price);
-  const statusText =
-    artwork.status === 'available'
-      ? 'Available'
-      : artwork.status === 'reserved'
-        ? 'Reserved'
-        : 'Sold';
+  const statusText = copy.common.status[artwork.status];
 
   const contactParts = [
     siteConfig.address,
@@ -88,14 +84,14 @@ export function ArtworkPrintSheet({
           <dl className="grid grid-cols-2 gap-x-8 gap-y-2.5 border-y border-hairline py-4 text-xs">
             <div>
               <dt className="uppercase tracking-[0.12em] text-ink-soft">
-                Medium
+                {copy.artworkDetail.fields.medium}
               </dt>
               <dd className="mt-0.5 text-sm text-ink">{artwork.medium}</dd>
             </div>
 
             <div>
               <dt className="uppercase tracking-[0.12em] text-ink-soft">
-                Dimensions
+                {copy.artworkDetail.fields.dimensions}
               </dt>
               <dd className="mt-0.5 text-sm text-ink tabular-nums">
                 {dimensions}
@@ -105,7 +101,7 @@ export function ArtworkPrintSheet({
             {artwork.artist && (
               <div>
                 <dt className="uppercase tracking-[0.12em] text-ink-soft">
-                  Artist
+                  {copy.artworkDetail.fields.artist}
                 </dt>
                 <dd className="mt-0.5 text-sm text-ink">{artwork.artist}</dd>
               </div>
@@ -114,7 +110,7 @@ export function ArtworkPrintSheet({
             {artwork.year && (
               <div>
                 <dt className="uppercase tracking-[0.12em] text-ink-soft">
-                  Year
+                  {copy.artworkDetail.fields.year}
                 </dt>
                 <dd className="mt-0.5 text-sm text-ink tabular-nums">
                   {artwork.year}
@@ -124,7 +120,7 @@ export function ArtworkPrintSheet({
 
             <div>
               <dt className="uppercase tracking-[0.12em] text-ink-soft">
-                Price
+                {copy.artworkDetail.fields.price}
               </dt>
               <dd className="mt-0.5 text-sm text-ink tabular-nums">
                 {priceText}
@@ -133,7 +129,7 @@ export function ArtworkPrintSheet({
 
             <div>
               <dt className="uppercase tracking-[0.12em] text-ink-soft">
-                Status
+                {copy.artworkDetail.fields.status}
               </dt>
               <dd className="mt-0.5 text-sm font-medium text-ink">
                 {statusText}
@@ -143,7 +139,7 @@ export function ArtworkPrintSheet({
 
           <div>
             <p className="text-[11px] uppercase tracking-[0.14em] text-ink-soft mb-1.5">
-              Notes
+              {copy.artworkDetail.fields.notes}
             </p>
             <p className="text-sm leading-relaxed text-ink-soft max-w-[65ch]">
               {artwork.story}

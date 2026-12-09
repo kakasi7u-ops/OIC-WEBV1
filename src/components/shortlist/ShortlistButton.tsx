@@ -1,6 +1,7 @@
 'use client';
 
 import { Heart } from 'lucide-react';
+import { copy } from '@/src/config/copy';
 import { useShortlist } from './ShortlistProvider';
 import { cn } from '@/lib/utils';
 
@@ -26,8 +27,8 @@ export function ShortlistButton({
   const saved = isSaved(slug);
 
   const label = saved
-    ? `Remove ${title} from shortlist`
-    : `Save ${title} to shortlist`;
+    ? copy.shortlist.removeAriaLabel(title)
+    : copy.shortlist.saveAriaLabel(title);
 
   if (variant === 'detail') {
     return (
@@ -48,7 +49,9 @@ export function ShortlistButton({
           className={cn('h-4 w-4', saved && 'fill-vermilion text-vermilion')}
           aria-hidden="true"
         />
-        <span>{saved ? 'Shortlisted' : 'Shortlist'}</span>
+        <span>
+          {saved ? copy.shortlist.shortlistedLabel : copy.shortlist.shortlistLabel}
+        </span>
       </button>
     );
   }

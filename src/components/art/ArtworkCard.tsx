@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { motion } from 'motion/react';
 import { artworks, type Artwork } from '@/src/data/artworks';
+import { copy } from '@/src/config/copy';
 import { formatDimensionsCm, formatPrice } from '@/src/lib/gallery';
 import { EASE_GALLERY, VIEWPORT_ONCE } from '@/src/lib/motion';
 import { usePrefersReducedMotion } from '@/src/lib/usePrefersReducedMotion';
@@ -19,6 +20,10 @@ interface ArtworkCardProps {
   index?: number;
 }
 
+/**
+ * Wall-hung Patachitra catalogue card with accession number, archival mat framing,
+ * museum caption plate, and an accessible sibling shortlist toggle.
+ */
 export function ArtworkCard({
   artwork,
   className,
@@ -32,9 +37,7 @@ export function ArtworkCard({
   const priceText = formatPrice(artwork.price);
   const catalogIndex = artworks.findIndex((a) => a.slug === artwork.slug);
   const accessionNo =
-    catalogIndex >= 0
-      ? `No. ${String(catalogIndex + 1).padStart(3, '0')}`
-      : null;
+    catalogIndex >= 0 ? copy.common.accessionNumber(catalogIndex) : null;
 
   return (
     <motion.article
@@ -68,7 +71,11 @@ export function ArtworkCard({
       <Link
         href={`/artworks/${artwork.slug}`}
         className="block focus-visible:outline-none"
-        aria-label={`${artwork.title} — ${dimensions}, ${priceText}`}
+        aria-label={copy.catalog.cardAriaLabel(
+          artwork.title,
+          dimensions,
+          priceText
+        )}
       >
         {/* Wall-hung gallery mat with soft contact shadow */}
         <PataBorder
@@ -77,7 +84,7 @@ export function ArtworkCard({
           className="bg-paper wall-hang-shadow"
         >
           <CursorZone
-            label="View"
+            label={copy.common.view}
             className="overflow-hidden bg-paper-deep"
           >
             <ArtImage
@@ -96,7 +103,7 @@ export function ArtworkCard({
         <div className="mt-4 pt-3 border-t border-hairline flex flex-col gap-1">
           <div className="flex items-baseline justify-between gap-2">
             {accessionNo && (
-              <span className="gallery-label text-ink-soft/80 tabular-nums">
+              <span className="gallery-label text-ink-soft tabular-nums">
                 {accessionNo}
               </span>
             )}
@@ -118,8 +125,8 @@ export function ArtworkCard({
             {artwork.status !== 'available' && (
               <>
                 <span aria-hidden="true">·</span>
-                <span className="capitalize text-vermilion font-medium">
-                  {artwork.status}
+                <span className="text-vermilion font-medium">
+                  {copy.common.status[artwork.status]}
                 </span>
               </>
             )}

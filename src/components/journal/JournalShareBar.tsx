@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { ArrowUpRight, Check, Link2 } from 'lucide-react';
+import { copy } from '@/src/config/copy';
 import { siteConfig } from '@/src/config/site';
 import { buildWhatsAppUrl } from '@/src/lib/gallery';
 import { cn } from '@/lib/utils';
@@ -49,7 +50,7 @@ export function JournalShareBar({
   if (variant === 'rail') {
     return (
       <div className="space-y-3 no-print">
-        <p className="gallery-label text-ink-soft">Share</p>
+        <p className="gallery-label text-ink-soft">{copy.journal.shareLabel}</p>
 
         <div className="flex flex-col items-start gap-2">
           <button
@@ -63,12 +64,12 @@ export function JournalShareBar({
                   className="h-3.5 w-3.5 text-vermilion shrink-0"
                   aria-hidden="true"
                 />
-                <span className="text-vermilion">Link copied</span>
+                <span className="text-vermilion">{copy.common.linkCopied}</span>
               </>
             ) : (
               <>
                 <Link2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                <span>Copy link</span>
+                <span>{copy.common.copyLink}</span>
               </>
             )}
           </button>
@@ -80,7 +81,7 @@ export function JournalShareBar({
               rel="noopener noreferrer"
               className="inline-flex items-center justify-between gap-2 min-h-[44px] w-full px-3.5 py-2 rounded-[2px] border border-hairline bg-paper text-xs font-medium uppercase tracking-[0.1em] text-ink hover:border-vermilion hover:text-vermilion transition-colors whitespace-nowrap"
             >
-              <span>WhatsApp</span>
+              <span>{copy.common.whatsapp}</span>
               <ArrowUpRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
             </a>
           )}
@@ -95,7 +96,7 @@ export function JournalShareBar({
             copied ? 'opacity-100' : 'opacity-0'
           )}
         >
-          {copied ? 'Story link copied to clipboard' : ''}
+          {copied ? copy.journal.linkCopiedToast : ''}
         </div>
       </div>
     );
@@ -103,7 +104,9 @@ export function JournalShareBar({
 
   return (
     <div className="flex flex-wrap items-center justify-between gap-4 border-y border-hairline py-5 no-print">
-      <p className="gallery-label text-ink-soft">Share this story</p>
+      <p className="gallery-label text-ink-soft">
+        {copy.journal.shareThisStory}
+      </p>
 
       <div className="flex flex-wrap items-center gap-3">
         <button
@@ -114,12 +117,12 @@ export function JournalShareBar({
           {copied ? (
             <>
               <Check className="h-4 w-4 text-vermilion" aria-hidden="true" />
-              <span className="text-vermilion">Link copied</span>
+              <span className="text-vermilion">{copy.common.linkCopied}</span>
             </>
           ) : (
             <>
               <Link2 className="h-4 w-4" aria-hidden="true" />
-              <span>Copy link</span>
+              <span>{copy.common.copyLink}</span>
             </>
           )}
         </button>
@@ -131,7 +134,7 @@ export function JournalShareBar({
             rel="noopener noreferrer"
             className="inline-flex items-center gap-2 min-h-[44px] px-4 py-2 rounded-[2px] border border-hairline bg-paper text-sm text-ink hover:border-vermilion hover:text-vermilion transition-colors whitespace-nowrap"
           >
-            <span>WhatsApp</span>
+            <span>{copy.common.whatsapp}</span>
             <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
           </a>
         )}
@@ -146,7 +149,7 @@ export function JournalShareBar({
           copied ? 'opacity-100' : 'opacity-0'
         )}
       >
-        {copied ? 'Story link copied to clipboard' : ''}
+        {copied ? copy.journal.linkCopiedToast : ''}
       </div>
     </div>
   );

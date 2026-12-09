@@ -5,6 +5,7 @@ import { useEffect, useRef, type FocusEvent } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { ArrowUpRight, Heart } from 'lucide-react';
 import { siteConfig } from '@/src/config/site';
+import { copy } from '@/src/config/copy';
 import { buildWhatsAppUrl } from '@/src/lib/gallery';
 import { EASE_GALLERY, STAGGER_TIGHT } from '@/src/lib/motion';
 import { useScrollControl } from '@/src/components/layout/SmoothScrollProvider';
@@ -46,7 +47,7 @@ export function MobileSheet({
 
   const whatsappHref = buildWhatsAppUrl(
     siteConfig.whatsapp,
-    `Hi ${siteConfig.name}, I would like to enquire about your Patachitra collection.`
+    copy.nav.mobileWhatsappMessage(siteConfig.name)
   );
 
   // Lock page scroll & stop Lenis when open; manage initial & return focus
@@ -153,7 +154,7 @@ export function MobileSheet({
           transition={morphTransition}
           role={open ? 'dialog' : undefined}
           aria-modal={open ? true : undefined}
-          aria-label={open ? 'Site navigation' : undefined}
+          aria-label={open ? copy.nav.mobileDialogAriaLabel : undefined}
           style={{
             borderRadius: open ? 28 : 999,
           }}
@@ -204,7 +205,7 @@ export function MobileSheet({
                 <button
                   type="button"
                   onClick={openShortlist}
-                  aria-label={`Open shortlist (${shortlistCount} saved)`}
+                  aria-label={copy.nav.shortlistBadgeAriaLabel(shortlistCount)}
                   className="inline-flex items-center justify-center gap-1 min-h-[44px] min-w-[44px] px-3 rounded-full border border-hairline bg-paper-deep/90 text-xs font-medium text-ink tabular-nums hover:border-vermilion hover:text-vermilion transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-vermilion"
                 >
                   <Heart
@@ -228,7 +229,7 @@ export function MobileSheet({
                     : 'border-hairline bg-paper-deep/90 text-ink hover:border-ink'
                 )}
               >
-                {open ? 'Close' : 'Menu'}
+                {open ? copy.nav.close : copy.nav.menu}
               </button>
             </motion.div>
           </div>
@@ -250,7 +251,7 @@ export function MobileSheet({
                 className="relative z-10 flex-1 overflow-y-auto px-5 sm:px-7 pt-3 pb-6 flex flex-col justify-between gap-6 border-t border-hairline/70"
               >
                 <nav
-                  aria-label="Mobile navigation"
+                  aria-label={copy.nav.mobileAriaLabel}
                   className="flex-1 flex flex-col justify-center"
                 >
                   <ul className="divide-y divide-hairline">
@@ -316,7 +317,7 @@ export function MobileSheet({
                     onClick={onClose}
                     className="inline-flex w-full items-center justify-center min-h-[48px] px-6 py-3 rounded-full bg-vermilion text-paper text-sm font-medium tracking-[0.04em] hover:bg-ink transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-vermilion"
                   >
-                    Enquire
+                    {copy.nav.enquire}
                   </Link>
 
                   <div className="pt-3 border-t border-hairline flex flex-wrap items-center justify-between gap-3 text-xs text-ink-soft">
@@ -347,7 +348,7 @@ export function MobileSheet({
                             rel="noopener noreferrer"
                             className="inline-flex items-center gap-1 min-h-[44px] text-vermilion font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-vermilion"
                           >
-                            WhatsApp
+                            {copy.common.whatsapp}
                             <ArrowUpRight
                               className="h-3.5 w-3.5"
                               aria-hidden="true"

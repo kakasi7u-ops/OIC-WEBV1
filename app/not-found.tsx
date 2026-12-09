@@ -1,3 +1,4 @@
+import { copy } from '@/src/config/copy';
 import { PataBorder } from '@/src/components/art/PataBorder';
 import { GalleryLinkButton } from '@/src/components/ui/GalleryButton';
 
@@ -6,24 +7,24 @@ export default function NotFound() {
     <section className="min-h-[calc(100svh-88px)] flex items-center pt-28 pb-20">
       <div className="gallery-container">
         <div className="max-w-2xl">
-          <p className="gallery-label text-ink-soft">Page not found · 404</p>
+          <p className="gallery-label text-ink-soft">
+            {copy.notFound.eyebrow}
+          </p>
           <h1 className="gallery-h1 mt-5 text-ink">
-            This scroll could not be found.
+            {copy.notFound.heading}
           </h1>
           <p className="mt-6 max-w-[52ch] text-ink-soft">
-            The page you followed may have moved or is not part of this gallery
-            catalogue yet. Return to the main room or browse our Patachitra
-            collection.
+            {copy.notFound.body}
           </p>
 
           <PataBorder variant="divider" className="my-10 max-w-md" />
 
           <div className="flex flex-wrap items-center gap-6">
             <GalleryLinkButton href="/" variant="primary">
-              Return home
+              {copy.common.returnHome}
             </GalleryLinkButton>
             <GalleryLinkButton href="/artworks" variant="ghost">
-              View artworks
+              {copy.common.viewArtworks}
             </GalleryLinkButton>
           </div>
         </div>

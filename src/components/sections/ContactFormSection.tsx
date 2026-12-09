@@ -4,6 +4,7 @@ import { useRef, useState, type ReactNode } from 'react';
 import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { Check, Heart } from 'lucide-react';
+import { copy } from '@/src/config/copy';
 import { artworks } from '@/src/data/artworks';
 import {
   mapQueryTypeToEnquiryType,
@@ -140,7 +141,7 @@ export function ContactFormSection({
       {/* 4-Pathway Interactive Selector Bar */}
       <div
         role="group"
-        aria-label="Choose an enquiry pathway"
+        aria-label={copy.contact.pathwayGroupAriaLabel}
         className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 border-y border-hairline divide-y sm:divide-y-0 sm:gap-px sm:bg-hairline"
       >
         {CONTACT_PATHWAYS.map((pathway) => {
@@ -205,9 +206,11 @@ export function ContactFormSection({
               {/* Correspondence Folio Header */}
               <div className="flex flex-wrap items-baseline justify-between gap-3 pb-6 mb-7 border-b border-hairline">
                 <div>
-                  <p className="gallery-label text-ink-soft">Correspondence</p>
+                  <p className="gallery-label text-ink-soft">
+                    {copy.contact.correspondenceEyebrow}
+                  </p>
                   <h2 className="mt-1.5 font-serif text-2xl sm:text-3xl font-light text-ink">
-                    Send an enquiry
+                    {copy.contact.sendAnEnquiry}
                   </h2>
                 </div>
                 <span className="gallery-label text-vermilion">
@@ -244,12 +247,10 @@ export function ContactFormSection({
                       className="h-3.5 w-3.5 fill-vermilion text-vermilion"
                       aria-hidden="true"
                     />
-                    <span>Saved shortlist</span>
+                    <span>{copy.contact.savedShortlistEyebrow}</span>
                   </p>
                   <h3 className="mt-1.5 font-serif text-xl font-normal text-ink tabular-nums">
-                    {shortlistCount}{' '}
-                    {shortlistCount === 1 ? 'piece' : 'pieces'} ready to
-                    reference
+                    {copy.contact.shortlistReadyHeading(shortlistCount)}
                   </h3>
                 </div>
               </div>
@@ -286,16 +287,10 @@ export function ContactFormSection({
                 {shortlistAttached ? (
                   <>
                     <Check className="h-4 w-4 text-ochre" aria-hidden="true" />
-                    <span>Attached to this enquiry</span>
+                    <span>{copy.contact.shortlistAttached}</span>
                   </>
                 ) : (
-                  <span>
-                    Attach{' '}
-                    {shortlistCount === 1
-                      ? 'this piece'
-                      : `all ${shortlistCount} pieces`}{' '}
-                    to enquiry
-                  </span>
+                  <span>{copy.contact.attachShortlist(shortlistCount)}</span>
                 )}
               </button>
             </div>
@@ -304,9 +299,11 @@ export function ContactFormSection({
           {/* Curatorial Margin Note: What Helps Us Respond */}
           <div className="rounded-[2px] border border-hairline bg-paper p-6 sm:p-7 space-y-5">
             <div>
-              <p className="gallery-label text-ink-soft">Correspondence note</p>
+              <p className="gallery-label text-ink-soft">
+                {copy.contact.correspondenceNoteEyebrow}
+              </p>
               <h3 className="mt-1.5 font-serif text-xl font-normal text-ink">
-                Helpful details to include
+                {copy.contact.helpfulDetailsHeading}
               </h3>
             </div>
 

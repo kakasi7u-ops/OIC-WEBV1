@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
+import { copy } from '@/src/config/copy';
 
 const CRAFT_STEPS = [
   {
@@ -37,7 +38,9 @@ export function CraftProcessSection() {
       <div className="gallery-container">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-12 lg:mb-16">
           <div>
-            <p className="gallery-label text-ink-soft">The craft</p>
+            <p className="gallery-label text-ink-soft">
+              {copy.sections.craftProcess.eyebrow}
+            </p>
             <h2 id="craft-process-heading" className="gallery-h2 mt-3 text-ink">
               From cloth to colour
             </h2>
@@ -47,7 +50,7 @@ export function CraftProcessSection() {
             href="/patachitra"
             className="inline-flex items-center gap-2 min-h-[44px] text-sm font-medium text-ink border-b border-hairline hover:border-vermilion hover:text-vermilion transition-colors self-start sm:self-auto whitespace-nowrap shrink-0"
           >
-            The art of Patachitra
+            {copy.sections.craftProcess.cta}
             <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </Link>
         </div>

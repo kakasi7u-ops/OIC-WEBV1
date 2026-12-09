@@ -3,6 +3,7 @@
 import { useEffect, useRef, type RefObject } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { X } from 'lucide-react';
+import { copy } from '@/src/config/copy';
 import type { EnquiryType } from '@/src/lib/enquiry';
 import { EASE_GALLERY } from '@/src/lib/motion';
 import { usePrefersReducedMotion } from '@/src/lib/usePrefersReducedMotion';
@@ -19,6 +20,10 @@ interface EnquireSheetProps {
   returnFocusRef?: RefObject<HTMLElement | null>;
 }
 
+/**
+ * Slide-over gallery enquiry drawer with scroll lock, Escape handling,
+ * keyboard focus trap, and focus restoration to the invoking control.
+ */
 export function EnquireSheet({
   open,
   onClose,
@@ -121,12 +126,14 @@ export function EnquireSheet({
           >
             <div className="sticky top-0 z-10 flex items-start justify-between gap-4 border-b border-hairline bg-paper px-6 py-5 sm:px-8">
               <div>
-                <p className="gallery-label text-ink-soft">Gallery enquiry</p>
+                <p className="gallery-label text-ink-soft">
+                  {copy.enquirySheet.eyebrow}
+                </p>
                 <h2
                   id="enquire-sheet-heading"
                   className="mt-1 font-serif text-2xl font-light text-ink"
                 >
-                  {artworkTitle ? artworkTitle : 'Enquire about an artwork'}
+                  {artworkTitle ? artworkTitle : copy.enquirySheet.fallbackHeading}
                 </h2>
                 {artworkDimensions && (
                   <p className="mt-0.5 text-xs text-ink-soft tabular-nums">
@@ -139,10 +146,10 @@ export function EnquireSheet({
                 ref={closeBtnRef}
                 type="button"
                 onClick={onClose}
-                aria-label="Close enquiry panel"
+                aria-label={copy.enquirySheet.closeAriaLabel}
                 className="inline-flex items-center gap-1.5 min-h-[44px] px-2 text-xs uppercase tracking-[0.14em] text-ink-soft hover:text-vermilion transition-colors cursor-pointer shrink-0"
               >
-                <span>Close</span>
+                <span>{copy.common.close}</span>
                 <X className="h-4 w-4" aria-hidden="true" />
               </button>
             </div>

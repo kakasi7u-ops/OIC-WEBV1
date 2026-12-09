@@ -13,6 +13,7 @@ import {
 import { AnimatePresence, motion } from 'motion/react';
 import { RotateCcw, X } from 'lucide-react';
 import type { Artwork } from '@/src/data/artworks';
+import { copy } from '@/src/config/copy';
 import { formatDimensionsCm } from '@/src/lib/gallery';
 import {
   applyCenterSnap,
@@ -490,7 +491,7 @@ export function RoomViewer({
           <div className="shrink-0 flex flex-wrap items-center justify-between gap-4 border-b border-hairline px-5 py-4 sm:px-8">
             <div className="min-w-0">
               <p className="gallery-label text-ink-soft">
-                True-to-scale wall study
+                {copy.roomViewer.eyebrow}
               </p>
               <h2
                 id="room-viewer-heading"
@@ -508,10 +509,10 @@ export function RoomViewer({
                 ref={closeBtnRef}
                 type="button"
                 onClick={onClose}
-                aria-label="Close room viewer"
+                aria-label={copy.roomViewer.closeAriaLabel}
                 className="inline-flex items-center gap-1.5 min-h-[44px] px-3 rounded-[2px] border border-hairline bg-paper text-xs uppercase tracking-[0.14em] text-ink hover:border-vermilion hover:text-vermilion transition-colors cursor-pointer"
               >
-                <span>Close</span>
+                <span>{copy.common.close}</span>
                 <X className="h-4 w-4" aria-hidden="true" />
               </button>
             </div>
@@ -520,7 +521,7 @@ export function RoomViewer({
           {/* Main room stage */}
           <div className="flex-1 flex flex-col items-center justify-center px-4 py-5 sm:px-8 sm:py-6">
             <div className="w-full max-w-[1040px]">
-              <CursorZone label="Drag">
+              <CursorZone label={copy.common.drag}>
                 <div
                   ref={wallRef}
                   className={cn(
@@ -556,14 +557,17 @@ export function RoomViewer({
                   <div
                     role="slider"
                     tabIndex={0}
-                    aria-label={`Horizontal position of ${artwork.title} on the ${placement.scene.label}. Use Left and Right arrow keys to move, or Home to centre.`}
+                    aria-label={copy.roomViewer.sliderAriaLabel(
+                      artwork.title,
+                      placement.scene.label
+                    )}
                     aria-valuemin={Math.round(-placement.maxOffsetPct)}
                     aria-valuemax={Math.round(placement.maxOffsetPct)}
                     aria-valuenow={Math.round(offsetPct)}
                     aria-valuetext={
                       snappedCenter
-                        ? 'Centred above furniture'
-                        : `${Math.round(offsetPct)}% from centre`
+                        ? copy.roomViewer.centredValueText
+                        : copy.roomViewer.offsetValueText(Math.round(offsetPct))
                     }
                     onPointerDown={handlePointerDown}
                     onPointerMove={handlePointerMove}
@@ -625,8 +629,11 @@ export function RoomViewer({
                           : 'bg-paper/90 border-hairline text-ink'
                       )}
                     >
-                      {dimensionsText} · above {placement.scene.furnitureWidthCm} cm{' '}
-                      {placement.scene.furnitureName}
+                      {copy.roomViewer.scaleCaption(
+                        dimensionsText,
+                        placement.scene.furnitureWidthCm,
+                        placement.scene.furnitureName
+                      )}
                     </span>
                     {snappedCenter && (
                       <span
@@ -637,7 +644,7 @@ export function RoomViewer({
                             : 'bg-paper/90 border-ochre text-ink'
                         )}
                       >
-                        Centred
+                        {copy.roomViewer.centredBadge}
                       </span>
                     )}
                   </div>
@@ -649,11 +656,11 @@ export function RoomViewer({
                 {/* Room scene switcher */}
                 <div
                   role="group"
-                  aria-label="Room scene"
+                  aria-label={copy.roomViewer.settingGroupAriaLabel}
                   className="flex flex-wrap items-center gap-2"
                 >
                   <span className="gallery-label text-ink-soft mr-2">
-                    Setting
+                    {copy.roomViewer.settingLabel}
                   </span>
                   {ROOM_SCENES.map((scene) => {
                     const active = scene.id === sceneId;
@@ -680,11 +687,11 @@ export function RoomViewer({
                 <div className="flex flex-wrap items-center gap-3">
                   <div
                     role="group"
-                    aria-label="Wall colour"
+                    aria-label={copy.roomViewer.wallGroupAriaLabel}
                     className="flex items-center gap-2"
                   >
                     <span className="gallery-label text-ink-soft mr-1">
-                      Wall
+                      {copy.roomViewer.wallLabel}
                     </span>
                     {WALL_TONES.map((tone) => {
                       const active = tone.id === wallToneId;
@@ -694,7 +701,9 @@ export function RoomViewer({
                           type="button"
                           onClick={() => setWallToneId(tone.id)}
                           aria-pressed={active}
-                          aria-label={`${tone.label} wall`}
+                          aria-label={copy.roomViewer.wallOptionAriaLabel(
+                            tone.label
+                          )}
                           className={cn(
                             'inline-flex items-center gap-2 min-h-[40px] px-3 py-1.5 rounded-[2px] border text-xs transition-colors cursor-pointer',
                             active
@@ -722,15 +731,13 @@ export function RoomViewer({
                     className="inline-flex items-center gap-1.5 min-h-[40px] px-3 py-1.5 rounded-[2px] border border-hairline bg-paper text-xs text-ink hover:border-ink disabled:opacity-45 disabled:cursor-default transition-colors cursor-pointer"
                   >
                     <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>Centre</span>
+                    <span>{copy.roomViewer.centreButton}</span>
                   </button>
                 </div>
               </div>
 
               <p className="mt-3 text-xs text-ink-soft">
-                Drag the painting horizontally across the wall (or use arrow
-                keys) to judge scale and balance. Proportions are calculated
-                directly from {dimensionsText}.
+                {copy.roomViewer.instructions(dimensionsText)}
               </p>
             </div>
           </div>

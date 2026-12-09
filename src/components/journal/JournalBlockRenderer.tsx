@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { Fragment, type ReactNode } from 'react';
 import { motion } from 'motion/react';
 import { ArrowUpRight, Maximize2 } from 'lucide-react';
+import { copy } from '@/src/config/copy';
 import { artworks, type Artwork } from '@/src/data/artworks';
 import type { JournalBlock } from '@/src/data/posts';
 import {
@@ -251,7 +252,7 @@ export function JournalBlockRenderer({
                 <button
                   type="button"
                   onClick={(e) => onOpenLightbox(lightboxKey, e.currentTarget)}
-                  aria-label={`Inspect image fullscreen: ${block.alt}`}
+                  aria-label={copy.journal.inspectImageAriaLabel(block.alt)}
                   className="group relative block w-full text-left rounded-[2px] border border-hairline bg-paper p-2 sm:p-3 wall-hang-shadow cursor-zoom-in focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-vermilion"
                 >
                   <ArtImage
@@ -260,14 +261,14 @@ export function JournalBlockRenderer({
                     w={block.w}
                     h={block.h}
                     seed={`${postSlug}-img-${idx}`}
-                    dimensionsLabel="Archival study"
+                    dimensionsLabel={copy.journal.archivalStudy}
                   />
                   <span
                     aria-hidden="true"
                     className="no-print absolute bottom-4 right-4 z-20 inline-flex items-center gap-1.5 rounded-[2px] border border-hairline bg-paper/95 px-2.5 py-1.5 font-sans text-[11px] font-medium uppercase tracking-[0.12em] text-ink opacity-90 group-hover:opacity-100 group-hover:border-vermilion group-hover:text-vermilion transition-colors"
                   >
                     <Maximize2 className="h-3 w-3" />
-                    <span>Inspect</span>
+                    <span>{copy.journal.inspect}</span>
                   </span>
                 </button>
                 {block.caption && (
@@ -302,7 +303,7 @@ export function JournalBlockRenderer({
                         onClick={(e) =>
                           onOpenLightbox(lightboxKey, e.currentTarget)
                         }
-                        aria-label={`Inspect image fullscreen: ${img.alt}`}
+                        aria-label={copy.journal.inspectImageAriaLabel(img.alt)}
                         className="group relative block w-full text-left rounded-[2px] border border-hairline bg-paper p-2 wall-hang-shadow cursor-zoom-in focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-vermilion"
                       >
                         <ArtImage
@@ -311,7 +312,11 @@ export function JournalBlockRenderer({
                           w={img.w}
                           h={img.h}
                           seed={`${postSlug}-pair-${idx}-${pairIdx}`}
-                          dimensionsLabel={pairIdx === 0 ? 'Plate I' : 'Plate II'}
+                          dimensionsLabel={
+                            pairIdx === 0
+                              ? copy.journal.plateOne
+                              : copy.journal.plateTwo
+                          }
                         />
                         <span
                           aria-hidden="true"
@@ -340,17 +345,17 @@ export function JournalBlockRenderer({
             const primaryImage = piece.images[0];
             const dimensions = formatDimensionsCm(piece.dimensionsCm);
             const priceText = formatPrice(piece.price);
-            const accessionNo = `No. ${String(catalogIdx + 1).padStart(3, '0')}`;
+            const accessionNo = copy.common.accessionNumber(catalogIdx);
 
             return (
               <aside
                 key={key}
-                aria-label={`Artwork in focus: ${piece.title}`}
+                aria-label={copy.journal.artworkInFocusAriaLabel(piece.title)}
                 className="my-10 sm:-mx-4 xl:mx-0 rounded-[2px] border border-hairline bg-paper-deep/45 p-4 sm:p-6 print-avoid-break"
               >
                 <div className="flex items-center justify-between gap-3 border-b border-hairline pb-3 mb-5">
                   <span className="gallery-label text-vermilion">
-                    Artwork in focus
+                    {copy.journal.artworkInFocus}
                   </span>
                   <span className="gallery-label text-ink-soft tabular-nums">
                     {accessionNo}
@@ -388,22 +393,25 @@ export function JournalBlockRenderer({
 
                       <dl className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-ink-soft tabular-nums">
                         <div>
-                          <dt className="sr-only">Dimensions</dt>
+                          <dt className="sr-only">
+                            {copy.artworkDetail.fields.dimensions}
+                          </dt>
                           <dd>{dimensions}</dd>
                         </div>
                         <span aria-hidden="true">·</span>
                         <div>
-                          <dt className="sr-only">Availability</dt>
+                          <dt className="sr-only">
+                            {copy.catalog.availabilityLabel}
+                          </dt>
                           <dd
                             className={cn(
-                              'capitalize',
                               piece.status !== 'available' &&
                                 'text-vermilion font-medium'
                             )}
                           >
                             {priceText}
                             {piece.status !== 'available'
-                              ? ` · ${piece.status}`
+                              ? ` · ${copy.common.status[piece.status]}`
                               : ''}
                           </dd>
                         </div>
@@ -418,7 +426,7 @@ export function JournalBlockRenderer({
                         }
                         className="inline-flex items-center justify-center min-h-[44px] px-4 py-2 rounded-[2px] bg-vermilion text-paper text-sm font-medium tracking-[0.02em] hover:bg-ink transition-colors cursor-pointer whitespace-nowrap"
                       >
-                        Enquire
+                        {copy.common.enquire}
                       </button>
 
                       <ShortlistButton
@@ -432,7 +440,7 @@ export function JournalBlockRenderer({
                         href={`/artworks/${piece.slug}`}
                         className="inline-flex items-center gap-1 min-h-[44px] px-2 text-sm font-medium !no-underline !text-ink hover:!text-vermilion transition-colors whitespace-nowrap"
                       >
-                        <span>View work</span>
+                        <span>{copy.journal.viewWork}</span>
                         <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
                       </Link>
                     </div>

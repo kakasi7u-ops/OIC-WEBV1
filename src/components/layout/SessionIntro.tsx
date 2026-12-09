@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { siteConfig } from '@/src/config/site';
+import { copy } from '@/src/config/copy';
 import { EASE_GALLERY } from '@/src/lib/motion';
 
 const SESSION_KEY = 'gallery-oci-intro-seen';
@@ -160,14 +161,14 @@ export function SessionIntro() {
             </p>
             <p
               lang="or"
-              className="mt-3 font-odia text-lg text-ink-soft/80 leading-none"
+              className="mt-3 font-odia text-lg text-ink-soft leading-none"
             >
               {siteConfig.odiaScript}
             </p>
           </motion.div>
 
-          <span className="pointer-events-none absolute bottom-8 right-8 sm:bottom-10 sm:right-10 gallery-label text-ink-soft/75">
-            Tap or scroll to enter
+          <span className="pointer-events-none absolute bottom-8 right-8 sm:bottom-10 sm:right-10 gallery-label text-ink-soft">
+            {copy.intro.skipHint}
           </span>
         </motion.div>
       )}

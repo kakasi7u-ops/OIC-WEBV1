@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { cn } from '@/lib/utils';
+import { copy } from '@/src/config/copy';
 import { getAspectClass } from '@/src/lib/gallery';
 
 export interface ArtImageProps {
@@ -30,6 +31,10 @@ function hashSeed(input: string): number {
   return hash;
 }
 
+/**
+ * Renders uncropped artwork imagery on an archival recessed mat, or a deterministic
+ * woven-cloth placeholder when photography (`src`) has not yet been provided.
+ */
 export function ArtImage({
   src,
   alt,
@@ -163,10 +168,10 @@ export function ArtImage({
                 </svg>
 
                 <span className="font-sans text-[10px] sm:text-xs font-medium uppercase tracking-[0.10em] sm:tracking-[0.14em] leading-tight text-ink-soft">
-                  Photograph to be added
+                  {copy.common.photographPending}
                 </span>
                 {dimensionsLabel && (
-                  <span className="mt-1 text-[10px] sm:text-xs text-ink-soft/80 tabular-nums">
+                  <span className="mt-1 text-[10px] sm:text-xs text-ink-soft tabular-nums">
                     {dimensionsLabel}
                   </span>
                 )}

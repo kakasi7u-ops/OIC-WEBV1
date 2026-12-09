@@ -11,6 +11,7 @@ import {
   getRepresentativeArtworkForCategory,
 } from '@/src/lib/gallery';
 import { EASE_GALLERY } from '@/src/lib/motion';
+import { copy } from '@/src/config/copy';
 import { ArtImage } from '@/src/components/art/ArtImage';
 import { cn } from '@/lib/utils';
 
@@ -71,7 +72,7 @@ export function ArtworksPanel({
           ref={panelRef}
           id="artworks-capsule-panel"
           role="region"
-          aria-label="Artwork themes"
+          aria-label={copy.nav.themesRegionAriaLabel}
           onMouseEnter={onMouseEnter}
           onMouseLeave={onMouseLeave}
           initial={
@@ -124,7 +125,7 @@ export function ArtworksPanel({
             <div className="col-span-7 flex flex-col">
               <div className="mb-3 flex items-center justify-between border-b border-hairline pb-3">
                 <span className="gallery-label text-ink-soft">
-                  Themes in Patachitra
+                  {copy.nav.themesHeading}
                 </span>
                 <Link
                   ref={(el) => {
@@ -135,7 +136,7 @@ export function ArtworksPanel({
                   onKeyDown={(e) => handleCategoryKeyDown(e, categories.length)}
                   className="inline-flex items-center gap-1.5 min-h-[36px] px-2 text-sm font-medium text-vermilion hover:text-ink transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-vermilion"
                 >
-                  All artworks
+                  {copy.common.allArtworks}
                   <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
                 </Link>
               </div>
@@ -190,7 +191,7 @@ export function ArtworksPanel({
             {/* Right: Featured artwork on mat with caption */}
             <div className="col-span-5 pl-6 border-l border-hairline">
               <span className="gallery-label text-ink-soft block mb-4">
-                Featured from theme
+                {copy.nav.featuredFromTheme}
               </span>
               <Link
                 href={`/artworks/${previewArtwork.slug}`}
