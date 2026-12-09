@@ -21,7 +21,7 @@ export interface SiteConfig {
 }
 
 export const siteConfig: SiteConfig = {
-  name: 'Gallery OCI',
+  name: 'Gallery OIC',
   description:
     'A Bhubaneswar gallery of traditional Patachitra cloth paintings from Odisha, painted with natural and mineral pigments.',
   odiaScript: 'ପଟ୍ଟଚିତ୍ର',

@@ -11,9 +11,11 @@ import {
   type KeyboardEvent,
 } from 'react';
 import { motion } from 'motion/react';
+import { Heart } from 'lucide-react';
 import { siteConfig } from '@/src/config/site';
 import { EASE_GALLERY } from '@/src/lib/motion';
 import { usePrefersReducedMotion } from '@/src/lib/usePrefersReducedMotion';
+import { useShortlist } from '@/src/components/shortlist/ShortlistProvider';
 import { NavLinks } from './NavLinks';
 import { ArtworksPanel } from './ArtworksPanel';
 import { MobileSheet } from './MobileSheet';
@@ -22,6 +24,7 @@ import { cn } from '@/lib/utils';
 export function Nav() {
   const pathname = usePathname();
   const prefersReducedMotion = usePrefersReducedMotion();
+  const { count: shortlistCount, openSheet: openShortlist } = useShortlist();
 
   const [compressed, setCompressed] = useState(false);
   const [scrollHidden, setScrollHidden] = useState(false);
@@ -276,8 +279,26 @@ export function Nav() {
             <motion.div
               layout="position"
               transition={capsuleTransition}
-              className="justify-self-end"
+              className="justify-self-end flex items-center gap-2"
             >
+              {shortlistCount > 0 && (
+                <button
+                  type="button"
+                  onClick={openShortlist}
+                  aria-label={`Open shortlist (${shortlistCount} saved)`}
+                  className={cn(
+                    'inline-flex items-center justify-center gap-1.5 rounded-full border border-hairline bg-paper-deep/90 text-ink text-xs font-medium tabular-nums hover:border-vermilion hover:text-vermilion transition-colors duration-200 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-vermilion',
+                    compressed ? 'h-[44px] px-3.5' : 'h-[48px] px-4'
+                  )}
+                >
+                  <Heart
+                    className="h-3.5 w-3.5 fill-vermilion text-vermilion"
+                    aria-hidden="true"
+                  />
+                  <span>{shortlistCount}</span>
+                </button>
+              )}
+
               <Link
                 href="/contact"
                 className={cn(

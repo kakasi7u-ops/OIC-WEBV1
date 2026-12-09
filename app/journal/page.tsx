@@ -1,27 +1,27 @@
 import { Suspense } from 'react';
 import type { Metadata } from 'next';
 import { siteConfig } from '@/src/config/site';
+import { routeSeo } from '@/src/config/seo';
 import { posts } from '@/src/data/posts';
 import { JournalIndex } from '@/src/components/journal/JournalIndex';
-
-const JOURNAL_DESC = `Notes on Patachitra tradition, natural pigment craft, and collecting cloth paintings from ${siteConfig.name} in Bhubaneswar.`;
+import { JournalLoadingSkeleton } from '@/src/components/ui/PaperSkeleton';
 
 export const metadata: Metadata = {
-  title: 'Journal',
-  description: JOURNAL_DESC,
+  title: routeSeo.journal.title,
+  description: routeSeo.journal.description,
   alternates: {
-    canonical: '/journal',
+    canonical: routeSeo.journal.canonical,
   },
   openGraph: {
-    title: `Journal | ${siteConfig.name}`,
-    description: JOURNAL_DESC,
+    title: `${routeSeo.journal.title} | ${siteConfig.name}`,
+    description: routeSeo.journal.description,
     type: 'website',
-    url: '/journal',
+    url: routeSeo.journal.canonical,
   },
   twitter: {
     card: 'summary_large_image',
-    title: `Journal | ${siteConfig.name}`,
-    description: JOURNAL_DESC,
+    title: `${routeSeo.journal.title} | ${siteConfig.name}`,
+    description: routeSeo.journal.description,
   },
 };
 
@@ -41,13 +41,7 @@ export default function JournalPage() {
             </p>
           </div>
 
-          <Suspense
-            fallback={
-              <div className="py-12 border-t border-hairline text-sm text-ink-soft">
-                Loading journal entries…
-              </div>
-            }
-          >
+          <Suspense fallback={<JournalLoadingSkeleton />}>
             <JournalIndex posts={posts} />
           </Suspense>
         </div>

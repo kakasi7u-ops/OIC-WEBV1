@@ -7,6 +7,7 @@ import { formatDimensionsCm, formatPrice } from '@/src/lib/gallery';
 import { EASE_GALLERY, VIEWPORT_ONCE } from '@/src/lib/motion';
 import { usePrefersReducedMotion } from '@/src/lib/usePrefersReducedMotion';
 import { CursorZone } from '@/src/components/ui/CursorLabel';
+import { ShortlistButton } from '@/src/components/shortlist/ShortlistButton';
 import { ArtImage } from './ArtImage';
 import { PataBorder } from './PataBorder';
 import { cn } from '@/lib/utils';
@@ -55,6 +56,15 @@ export function ArtworkCard({
       }}
       className={cn('group relative flex flex-col', className)}
     >
+      {/* Shortlist toggle sits outside <Link> so interactive HTML stays valid */}
+      <div className="absolute top-3.5 right-3.5 z-20">
+        <ShortlistButton
+          slug={artwork.slug}
+          title={artwork.title}
+          variant="card"
+        />
+      </div>
+
       <Link
         href={`/artworks/${artwork.slug}`}
         className="block focus-visible:outline-none"

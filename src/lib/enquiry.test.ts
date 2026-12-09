@@ -83,7 +83,7 @@ test('submitEnquiry blocks honeypot, persists via POST /api/enquiries, and never
 
   // Real 201 saved response returns status === 'saved'
   const savedResult = await submitEnquiry(basePayload, {
-    config: { name: 'Gallery OCI', whatsapp: null, email: null },
+    config: { name: 'Gallery OIC', whatsapp: null, email: null },
     fetchImpl: mockFetchSuccess,
   });
   assert.equal(savedResult.status, 'saved');

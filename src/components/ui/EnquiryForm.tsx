@@ -1,7 +1,12 @@
 'use client';
 
-import { useId, useState } from 'react';
-import { useForm } from 'react-hook-form';
+import {
+  useEffect,
+  useId,
+  useState,
+  type RefObject,
+} from 'react';
+import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { ArrowUpRight, Check, Copy } from 'lucide-react';
 import {
@@ -12,19 +17,47 @@ import {
   type EnquiryType,
   type SubmitEnquiryResult,
 } from '@/src/lib/enquiry';
+import { artworks } from '@/src/data/artworks';
+import { formatDimensionsCm } from '@/src/lib/gallery';
 import { siteConfig } from '@/src/config/site';
 import { cn } from '@/lib/utils';
+
+const MESSAGE_PLACEHOLDERS: Record<EnquiryType, string> = {
+  'Buy an artwork':
+    'Ask about availability, framing options, or seeing this painting up close.',
+  'Commission a piece':
+    'Share the theme or story you have in mind, approximate wall dimensions, and preferred colour mood.',
+  'Corporate gifting':
+    'Share approximate quantity, occasion, and whether you prefer framed panels or rolled scrolls.',
+  'Visit the gallery':
+    'Share your preferred dates and any specific paintings or themes you would like us to set aside.',
+  Other:
+    'Share your question, project notes, or how we can help.',
+};
 
 interface EnquiryFormProps {
   defaultEnquiryType?: EnquiryType;
   defaultArtwork?: string;
+  artworkSlugs?: string[];
   compact?: boolean;
+  /** Optional external sync for the full /contact workspace */
+  selectedType?: EnquiryType;
+  onTypeChange?: (type: EnquiryType) => void;
+  externalArtwork?: string;
+  externalSlugs?: string[];
+  nameInputRef?: RefObject<HTMLInputElement | null>;
 }
 
 export function EnquiryForm({
   defaultEnquiryType = 'Buy an artwork',
   defaultArtwork = '',
+  artworkSlugs,
   compact = false,
+  selectedType,
+  onTypeChange,
+  externalArtwork,
+  externalSlugs,
+  nameInputRef,
 }: EnquiryFormProps) {
   const formId = useId();
   const [result, setResult] = useState<SubmitEnquiryResult | null>(null);
@@ -34,6 +67,8 @@ export function EnquiryForm({
     register,
     handleSubmit,
     reset,
+    setValue,
+    control,
     formState: { errors, isSubmitting },
   } = useForm<EnquiryFormValues>({
     resolver: zodResolver(enquirySchema),
@@ -41,17 +76,45 @@ export function EnquiryForm({
       name: '',
       phone: '',
       email: '',
-      enquiryType: defaultEnquiryType,
-      artwork: defaultArtwork,
+      enquiryType: selectedType ?? defaultEnquiryType,
+      artwork: externalArtwork ?? defaultArtwork,
+      artworkSlugs: externalSlugs ?? artworkSlugs,
       message: '',
       consent: false,
       website: '',
     },
   });
 
+  const activeType = useWatch({
+    control,
+    name: 'enquiryType',
+    defaultValue: selectedType ?? defaultEnquiryType,
+  });
+
+  // Sync external pathway selection without wiping user's typed fields
+  useEffect(() => {
+    if (selectedType) {
+      setValue('enquiryType', selectedType, { shouldDirty: true });
+    }
+  }, [selectedType, setValue]);
+
+  // Sync external shortlist attachment without wiping other fields
+  useEffect(() => {
+    if (externalArtwork !== undefined) {
+      setValue('artwork', externalArtwork, { shouldDirty: true });
+    }
+  }, [externalArtwork, setValue]);
+
+  const effectiveSlugs =
+    externalSlugs && externalSlugs.length > 0 ? externalSlugs : artworkSlugs;
+
   const onSubmit = async (values: EnquiryFormValues) => {
     setCopied(false);
-    const outcome = await submitEnquiry(values);
+    const payload =
+      effectiveSlugs && effectiveSlugs.length > 0
+        ? { ...values, artworkSlugs: effectiveSlugs }
+        : values;
+    const outcome = await submitEnquiry(payload);
     setResult(outcome);
   };
 
@@ -73,7 +136,7 @@ export function EnquiryForm({
       name: '',
       phone: '',
       email: '',
-      enquiryType: defaultEnquiryType,
+      enquiryType: selectedType ?? defaultEnquiryType,
       artwork: defaultArtwork,
       message: '',
       consent: false,
@@ -87,20 +150,27 @@ export function EnquiryForm({
       <div
         role="status"
         aria-live="polite"
-        className="rounded-[2px] border border-hairline bg-paper-deep p-6 space-y-5"
+        className="rounded-[2px] border border-hairline-strong bg-paper p-6 sm:p-8 space-y-6"
       >
-        <div>
-          <p className="gallery-label text-ink-soft">Enquiry recorded</p>
-          <h3 className="mt-2 font-serif text-2xl font-normal text-ink">
-            Thank you — your enquiry has been received
-          </h3>
-          <p className="mt-2 text-sm text-ink-soft leading-relaxed">
-            {siteConfig.name} has received your note and will respond using the
-            contact details you shared.
-          </p>
+        <div className="flex items-start justify-between gap-4 border-b border-hairline pb-5">
+          <div>
+            <p className="gallery-label text-vermilion">Enquiry recorded</p>
+            <h3 className="mt-2 font-serif text-2xl sm:text-3xl font-light text-ink">
+              Thank you — your note has been received
+            </h3>
+            <p className="mt-2 text-sm text-ink-soft leading-relaxed max-w-[48ch]">
+              {siteConfig.name} has logged your enquiry and will respond using
+              the contact details you shared.
+            </p>
+          </div>
+          {result.id && (
+            <span className="shrink-0 gallery-label text-ink-soft tabular-nums">
+              Ref. {result.id.slice(0, 8)}
+            </span>
+          )}
         </div>
 
-        <pre className="whitespace-pre-wrap rounded-[2px] border border-hairline bg-paper p-4 font-sans text-xs leading-relaxed text-ink">
+        <pre className="whitespace-pre-wrap rounded-[2px] border border-hairline bg-paper-deep/60 p-4 font-sans text-xs leading-relaxed text-ink">
           {result.summary}
         </pre>
 
@@ -147,14 +217,15 @@ export function EnquiryForm({
     );
   }
 
+  const nameRegister = register('name');
   const inputBase =
-    'w-full min-h-[44px] rounded-[2px] border border-hairline bg-paper px-3.5 py-2.5 text-[0.9375rem] text-ink placeholder:text-ink-soft/60 focus:border-vermilion focus:outline-none transition-colors';
+    'w-full min-h-[46px] rounded-[2px] border border-hairline bg-paper px-3.5 py-2.5 text-[0.9375rem] text-ink placeholder:text-ink-soft/60 hover:border-hairline-strong focus:border-vermilion focus:outline-none transition-colors';
 
   return (
     <form
       onSubmit={handleSubmit(onSubmit)}
       noValidate
-      className={cn('space-y-5', compact && 'space-y-4')}
+      className={cn('space-y-6', compact && 'space-y-4')}
     >
       {/* Hidden honeypot field */}
       <div className="sr-only" aria-hidden="true">
@@ -168,6 +239,70 @@ export function EnquiryForm({
         />
       </div>
 
+      {/* Enquiry type — tactile segmented selector in full mode, select in compact sheet */}
+      {compact ? (
+        <div>
+          <label
+            htmlFor={`${formId}-type`}
+            className="block gallery-label text-ink-soft mb-2"
+          >
+            Enquiry type
+          </label>
+          <select
+            id={`${formId}-type`}
+            className={inputBase}
+            {...register('enquiryType')}
+          >
+            {ENQUIRY_TYPES.map((typeOption) => (
+              <option key={typeOption} value={typeOption}>
+                {typeOption}
+              </option>
+            ))}
+          </select>
+        </div>
+      ) : (
+        <fieldset className="space-y-2.5">
+          <legend className="block gallery-label text-ink-soft">
+            Purpose of enquiry
+          </legend>
+          <div
+            role="radiogroup"
+            aria-label="Purpose of enquiry"
+            className="flex flex-wrap gap-2"
+          >
+            {ENQUIRY_TYPES.map((typeOption) => {
+              const isSelected = activeType === typeOption;
+              return (
+                <button
+                  key={typeOption}
+                  type="button"
+                  role="radio"
+                  aria-checked={isSelected}
+                  onClick={() => {
+                    setValue('enquiryType', typeOption, { shouldDirty: true });
+                    onTypeChange?.(typeOption);
+                  }}
+                  className={cn(
+                    'inline-flex items-center gap-1.5 min-h-[44px] px-3 py-1.5 rounded-[2px] border text-[0.8125rem] transition-colors duration-150 cursor-pointer whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-vermilion',
+                    isSelected
+                      ? 'border-ink bg-ink text-paper font-medium'
+                      : 'border-hairline bg-paper text-ink hover:border-ink'
+                  )}
+                >
+                  {isSelected && (
+                    <span
+                      aria-hidden="true"
+                      className="h-[5px] w-[5px] rotate-45 bg-ochre shrink-0"
+                    />
+                  )}
+                  <span>{typeOption}</span>
+                </button>
+              );
+            })}
+          </div>
+        </fieldset>
+      )}
+
       {/* Name */}
       <div>
         <label
@@ -180,10 +315,17 @@ export function EnquiryForm({
           id={`${formId}-name`}
           type="text"
           autoComplete="name"
+          placeholder="Full name"
           aria-invalid={Boolean(errors.name)}
           aria-describedby={errors.name ? `${formId}-name-error` : undefined}
           className={cn(inputBase, errors.name && 'border-vermilion')}
-          {...register('name')}
+          {...nameRegister}
+          ref={(el) => {
+            nameRegister.ref(el);
+            if (nameInputRef && 'current' in nameInputRef) {
+              nameInputRef.current = el;
+            }
+          }}
         />
         {errors.name && (
           <p
@@ -197,7 +339,7 @@ export function EnquiryForm({
       </div>
 
       {/* Phone & Email (at least one required) */}
-      <fieldset className="space-y-4">
+      <fieldset className="space-y-3">
         <legend className="text-xs text-ink-soft">
           Provide at least a phone number or an email address{' '}
           <span className="text-vermilion">*</span>
@@ -215,6 +357,7 @@ export function EnquiryForm({
               id={`${formId}-phone`}
               type="tel"
               autoComplete="tel"
+              placeholder="+91"
               aria-invalid={Boolean(errors.phone)}
               aria-describedby={
                 errors.phone ? `${formId}-phone-error` : undefined
@@ -244,6 +387,7 @@ export function EnquiryForm({
               id={`${formId}-email`}
               type="email"
               autoComplete="email"
+              placeholder="name@example.com"
               aria-invalid={Boolean(errors.email)}
               aria-describedby={
                 errors.email ? `${formId}-email-error` : undefined
@@ -264,66 +408,65 @@ export function EnquiryForm({
         </div>
       </fieldset>
 
-      {/* Enquiry type */}
+      {/* Artwork with collection autocomplete */}
       <div>
-        <label
-          htmlFor={`${formId}-type`}
-          className="block gallery-label text-ink-soft mb-2"
-        >
-          Enquiry type
-        </label>
-        <select
-          id={`${formId}-type`}
-          className={inputBase}
-          {...register('enquiryType')}
-        >
-          {ENQUIRY_TYPES.map((typeOption) => (
-            <option key={typeOption} value={typeOption}>
-              {typeOption}
-            </option>
-          ))}
-        </select>
-      </div>
-
-      {/* Artwork */}
-      <div>
-        <label
-          htmlFor={`${formId}-artwork`}
-          className="block gallery-label text-ink-soft mb-2"
-        >
-          Artwork (optional)
-        </label>
+        <div className="flex items-baseline justify-between gap-2 mb-2">
+          <label
+            htmlFor={`${formId}-artwork`}
+            className="block gallery-label text-ink-soft"
+          >
+            Artwork or theme (optional)
+          </label>
+          {effectiveSlugs && effectiveSlugs.length > 0 && (
+            <span className="text-xs text-vermilion tabular-nums">
+              {effectiveSlugs.length}{' '}
+              {effectiveSlugs.length === 1 ? 'work' : 'works'} referenced
+            </span>
+          )}
+        </div>
         <input
           id={`${formId}-artwork`}
           type="text"
-          placeholder="Artwork title or theme"
+          list={`${formId}-artworks-list`}
+          placeholder="Select from the collection or enter a theme"
           className={inputBase}
           {...register('artwork')}
         />
+        <datalist id={`${formId}-artworks-list`}>
+          {artworks.map((piece) => (
+            <option
+              key={piece.slug}
+              value={piece.title}
+              label={`${piece.title} · ${formatDimensionsCm(piece.dimensionsCm)}`}
+            />
+          ))}
+        </datalist>
       </div>
 
-      {/* Message */}
+      {/* Message with intent-aware placeholder */}
       <div>
         <label
           htmlFor={`${formId}-message`}
           className="block gallery-label text-ink-soft mb-2"
         >
-          Message
+          Your note
         </label>
         <textarea
           id={`${formId}-message`}
-          rows={compact ? 3 : 4}
-          placeholder="Share wall dimensions, framing questions, or preferred visiting dates."
-          className={cn(inputBase, 'min-h-[96px] resize-y')}
+          rows={compact ? 3 : 5}
+          placeholder={
+            MESSAGE_PLACEHOLDERS[activeType ?? 'Buy an artwork']
+          }
+          className={cn(inputBase, 'min-h-[112px] resize-y leading-relaxed')}
           {...register('message')}
         />
       </div>
 
       {/* Consent */}
-      <div>
+      <div className="pt-1 border-t border-hairline">
         <label
           htmlFor={`${formId}-consent`}
-          className="flex items-start gap-3 cursor-pointer py-1"
+          className="flex items-start gap-3 cursor-pointer pt-4 pb-1"
         >
           <input
             id={`${formId}-consent`}
@@ -364,7 +507,10 @@ export function EnquiryForm({
           >
             {copied ? (
               <>
-                <Check className="h-3.5 w-3.5 text-vermilion" aria-hidden="true" />
+                <Check
+                  className="h-3.5 w-3.5 text-vermilion"
+                  aria-hidden="true"
+                />
                 Copied note
               </>
             ) : (
@@ -384,14 +530,18 @@ export function EnquiryForm({
         </p>
       )}
 
-      <div className="pt-1">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pt-1">
         <button
           type="submit"
           disabled={isSubmitting}
-          className="w-full sm:w-auto inline-flex items-center justify-center min-h-[46px] px-7 py-2.5 rounded-[2px] bg-vermilion text-paper text-sm font-medium tracking-[0.03em] hover:bg-ink disabled:opacity-60 transition-colors cursor-pointer whitespace-nowrap"
+          className="w-full sm:w-auto inline-flex items-center justify-center min-h-[48px] px-8 py-3 rounded-[2px] bg-vermilion text-paper text-sm font-medium tracking-[0.03em] hover:bg-ink active:translate-y-px disabled:opacity-60 transition-[background-color,transform] duration-200 cursor-pointer whitespace-nowrap"
         >
           {isSubmitting ? 'Sending enquiry…' : 'Send enquiry'}
         </button>
+
+        <p className="text-xs text-ink-soft">
+          Fields marked <span className="text-vermilion">*</span> are required.
+        </p>
       </div>
     </form>
   );

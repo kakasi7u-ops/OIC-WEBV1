@@ -3,11 +3,12 @@
 import Link from 'next/link';
 import { useEffect, useRef, type FocusEvent } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { ArrowUpRight } from 'lucide-react';
+import { ArrowUpRight, Heart } from 'lucide-react';
 import { siteConfig } from '@/src/config/site';
 import { buildWhatsAppUrl } from '@/src/lib/gallery';
 import { EASE_GALLERY, STAGGER_TIGHT } from '@/src/lib/motion';
 import { useScrollControl } from '@/src/components/layout/SmoothScrollProvider';
+import { useShortlist } from '@/src/components/shortlist/ShortlistProvider';
 import { PRIMARY_NAV_ITEMS } from './NavLinks';
 import { cn } from '@/lib/utils';
 
@@ -33,6 +34,7 @@ export function MobileSheet({
   onBlurCapture,
 }: MobileSheetProps) {
   const { lockScroll, unlockScroll } = useScrollControl();
+  const { count: shortlistCount, openSheet: openShortlist } = useShortlist();
   const sheetRef = useRef<HTMLDivElement>(null);
   const toggleButtonRef = useRef<HTMLButtonElement>(null);
   const firstLinkRef = useRef<HTMLAnchorElement>(null);
@@ -184,7 +186,26 @@ export function MobileSheet({
               </Link>
             </motion.div>
 
-            <motion.div layout="position" transition={morphTransition}>
+            <motion.div
+              layout="position"
+              transition={morphTransition}
+              className="flex items-center gap-1.5"
+            >
+              {shortlistCount > 0 && !open && (
+                <button
+                  type="button"
+                  onClick={openShortlist}
+                  aria-label={`Open shortlist (${shortlistCount} saved)`}
+                  className="inline-flex items-center justify-center gap-1 min-h-[44px] min-w-[44px] px-3 rounded-full border border-hairline bg-paper-deep/90 text-xs font-medium text-ink tabular-nums hover:border-vermilion hover:text-vermilion transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-vermilion"
+                >
+                  <Heart
+                    className="h-3.5 w-3.5 fill-vermilion text-vermilion"
+                    aria-hidden="true"
+                  />
+                  <span>{shortlistCount}</span>
+                </button>
+              )}
+
               <button
                 ref={toggleButtonRef}
                 type="button"

@@ -14,6 +14,7 @@ interface EnquireSheetProps {
   onClose: () => void;
   artworkTitle?: string;
   artworkDimensions?: string;
+  artworkSlugs?: string[];
   defaultEnquiryType?: EnquiryType;
   returnFocusRef?: RefObject<HTMLElement | null>;
 }
@@ -23,6 +24,7 @@ export function EnquireSheet({
   onClose,
   artworkTitle = '',
   artworkDimensions,
+  artworkSlugs,
   defaultEnquiryType = 'Buy an artwork',
   returnFocusRef,
 }: EnquireSheetProps) {
@@ -147,9 +149,10 @@ export function EnquireSheet({
 
             <div className="flex-1 px-6 py-6 sm:px-8 sm:py-7">
               <EnquiryForm
-                key={`${defaultEnquiryType}-${artworkTitle}`}
+                key={`${defaultEnquiryType}-${artworkTitle}-${(artworkSlugs ?? []).join(',')}`}
                 defaultEnquiryType={defaultEnquiryType}
                 defaultArtwork={artworkTitle}
+                artworkSlugs={artworkSlugs}
                 compact
               />
             </div>

@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
 import { siteConfig } from '@/src/config/site';
+import { routeSeo } from '@/src/config/seo';
 import { artists } from '@/src/data/artists';
 import { ABOUT_SERVICES, ABOUT_STORY_PARAGRAPHS } from '@/src/data/about';
 import { ArtImage } from '@/src/components/art/ArtImage';
@@ -9,24 +10,22 @@ import { PataBorder } from '@/src/components/art/PataBorder';
 import { VisitSection } from '@/src/components/sections/VisitSection';
 import { GalleryLinkButton } from '@/src/components/ui/GalleryButton';
 
-const ABOUT_DESC = `About ${siteConfig.name} in Bhubaneswar, Odisha — a quiet gallery dedicated to traditional Patachitra cloth paintings.`;
-
 export const metadata: Metadata = {
-  title: 'About',
-  description: ABOUT_DESC,
+  title: routeSeo.about.title,
+  description: routeSeo.about.description,
   alternates: {
-    canonical: '/about',
+    canonical: routeSeo.about.canonical,
   },
   openGraph: {
-    title: `About | ${siteConfig.name}`,
-    description: ABOUT_DESC,
+    title: `${routeSeo.about.title} | ${siteConfig.name}`,
+    description: routeSeo.about.description,
     type: 'website',
-    url: '/about',
+    url: routeSeo.about.canonical,
   },
   twitter: {
     card: 'summary_large_image',
-    title: `About | ${siteConfig.name}`,
-    description: ABOUT_DESC,
+    title: `${routeSeo.about.title} | ${siteConfig.name}`,
+    description: routeSeo.about.description,
   },
 };
 

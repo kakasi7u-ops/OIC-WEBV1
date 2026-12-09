@@ -14,6 +14,8 @@ export interface ArtImageProps {
   priority?: boolean;
   /** Only ambient editorial photos may crop; artworks are always uncropped (object-contain) */
   ambient?: boolean;
+  /** Compact thumbnail mode hides long placeholder copy to avoid clipping */
+  compact?: boolean;
   sizes?: string;
   srcSet?: string;
   className?: string;
@@ -37,6 +39,7 @@ export function ArtImage({
   dimensionsLabel,
   priority = false,
   ambient = false,
+  compact = false,
   sizes = '(max-width: 768px) 92vw, (max-width: 1280px) 48vw, 42vw',
   srcSet,
   className,
@@ -63,80 +66,111 @@ export function ArtImage({
           role="img"
           aria-label={alt}
           className={cn(
-            'absolute inset-0 flex flex-col items-center justify-center p-3 sm:p-6 lg:p-8 select-none',
+            'absolute inset-0 flex flex-col items-center justify-center select-none',
+            compact ? 'p-1.5' : 'p-3 sm:p-6 lg:p-8',
             matClassName
           )}
         >
           {/* Deterministic archival pata-cloth register framing */}
-          <div className="relative flex h-full w-full flex-col items-center justify-center border border-hairline bg-paper/50 px-3 py-2 sm:px-4 sm:py-6 text-center overflow-hidden art-mat-recess">
+          <div
+            className={cn(
+              'relative flex h-full w-full flex-col items-center justify-center border border-hairline bg-paper/50 text-center overflow-hidden art-mat-recess',
+              compact ? 'p-1' : 'px-3 py-2 sm:px-4 sm:py-6'
+            )}
+          >
             <span
               aria-hidden="true"
-              className="pointer-events-none absolute inset-[4px] border border-hairline/75"
+              className={cn(
+                'pointer-events-none absolute border border-hairline/75',
+                compact ? 'inset-[2px]' : 'inset-[4px]'
+              )}
             />
 
-            {/* Subtle woven-cloth geometric motif (hidden on ultra-compact slots to protect legibility) */}
-            <svg
-              aria-hidden="true"
-              viewBox="0 0 120 40"
-              className="hidden sm:block mb-3 h-6 w-20 text-ink-soft/45 shrink-0"
-              fill="none"
-            >
-              <line x1="6" y1="20" x2="42" y2="20" stroke="currentColor" strokeWidth="0.9" />
-              <line x1="78" y1="20" x2="114" y2="20" stroke="currentColor" strokeWidth="0.9" />
-              {variant === 0 && (
-                <>
-                  <path
-                    d="M60 8L72 20L60 32L48 20L60 8Z"
-                    stroke="currentColor"
-                    strokeWidth="0.9"
-                  />
-                  <path
-                    d="M60 14L66 20L60 26L54 20L60 14Z"
-                    stroke="var(--color-ochre)"
-                    strokeWidth="0.9"
-                  />
-                  <circle cx="60" cy="20" r="1.5" fill="currentColor" />
-                </>
-              )}
-              {variant === 1 && (
-                <>
-                  <rect
-                    x="49"
-                    y="9"
-                    width="22"
-                    height="22"
-                    stroke="currentColor"
-                    strokeWidth="0.9"
-                  />
-                  <path
-                    d="M60 12L68 20L60 28L52 20L60 12Z"
-                    stroke="var(--color-ochre)"
-                    strokeWidth="0.9"
-                  />
-                  <circle cx="44" cy="20" r="1.3" fill="currentColor" />
-                  <circle cx="76" cy="20" r="1.3" fill="currentColor" />
-                </>
-              )}
-              {variant === 2 && (
-                <>
-                  <circle cx="60" cy="20" r="11" stroke="currentColor" strokeWidth="0.9" />
-                  <path
-                    d="M60 13L67 20L60 27L53 20L60 13Z"
-                    stroke="var(--color-ochre)"
-                    strokeWidth="0.9"
-                  />
-                  <circle cx="60" cy="20" r="1.4" fill="currentColor" />
-                </>
-              )}
-            </svg>
+            {compact ? (
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 24 24"
+                className="h-4 w-4 text-ink-soft/60 shrink-0"
+                fill="none"
+              >
+                <path
+                  d="M12 4L20 12L12 20L4 12L12 4Z"
+                  stroke="currentColor"
+                  strokeWidth="1"
+                />
+                <path
+                  d="M12 8.5L15.5 12L12 15.5L8.5 12L12 8.5Z"
+                  stroke="var(--color-ochre)"
+                  strokeWidth="1"
+                />
+              </svg>
+            ) : (
+              <>
+                {/* Subtle woven-cloth geometric motif (hidden on ultra-compact slots to protect legibility) */}
+                <svg
+                  aria-hidden="true"
+                  viewBox="0 0 120 40"
+                  className="hidden sm:block mb-3 h-6 w-20 text-ink-soft/45 shrink-0"
+                  fill="none"
+                >
+                  <line x1="6" y1="20" x2="42" y2="20" stroke="currentColor" strokeWidth="0.9" />
+                  <line x1="78" y1="20" x2="114" y2="20" stroke="currentColor" strokeWidth="0.9" />
+                  {variant === 0 && (
+                    <>
+                      <path
+                        d="M60 8L72 20L60 32L48 20L60 8Z"
+                        stroke="currentColor"
+                        strokeWidth="0.9"
+                      />
+                      <path
+                        d="M60 14L66 20L60 26L54 20L60 14Z"
+                        stroke="var(--color-ochre)"
+                        strokeWidth="0.9"
+                      />
+                      <circle cx="60" cy="20" r="1.5" fill="currentColor" />
+                    </>
+                  )}
+                  {variant === 1 && (
+                    <>
+                      <rect
+                        x="49"
+                        y="9"
+                        width="22"
+                        height="22"
+                        stroke="currentColor"
+                        strokeWidth="0.9"
+                      />
+                      <path
+                        d="M60 12L68 20L60 28L52 20L60 12Z"
+                        stroke="var(--color-ochre)"
+                        strokeWidth="0.9"
+                      />
+                      <circle cx="44" cy="20" r="1.3" fill="currentColor" />
+                      <circle cx="76" cy="20" r="1.3" fill="currentColor" />
+                    </>
+                  )}
+                  {variant === 2 && (
+                    <>
+                      <circle cx="60" cy="20" r="11" stroke="currentColor" strokeWidth="0.9" />
+                      <path
+                        d="M60 13L67 20L60 27L53 20L60 13Z"
+                        stroke="var(--color-ochre)"
+                        strokeWidth="0.9"
+                      />
+                      <circle cx="60" cy="20" r="1.4" fill="currentColor" />
+                    </>
+                  )}
+                </svg>
 
-            <span className="font-sans text-[10px] sm:text-xs font-medium uppercase tracking-[0.10em] sm:tracking-[0.14em] leading-tight text-ink-soft">
-              Photograph to be added
-            </span>
-            {dimensionsLabel && (
-              <span className="mt-1 text-[10px] sm:text-xs text-ink-soft/80 tabular-nums">
-                {dimensionsLabel}
-              </span>
+                <span className="font-sans text-[10px] sm:text-xs font-medium uppercase tracking-[0.10em] sm:tracking-[0.14em] leading-tight text-ink-soft">
+                  Photograph to be added
+                </span>
+                {dimensionsLabel && (
+                  <span className="mt-1 text-[10px] sm:text-xs text-ink-soft/80 tabular-nums">
+                    {dimensionsLabel}
+                  </span>
+                )}
+              </>
             )}
           </div>
         </div>

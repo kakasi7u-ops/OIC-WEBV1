@@ -28,8 +28,8 @@ import {
   serializeArtworkFilters,
 } from './gallery';
 
-test('siteConfig holds Gallery OCI identity and null CLIENT_TO_PROVIDE fields', () => {
-  assert.equal(siteConfig.name, 'Gallery OCI');
+test('siteConfig holds Gallery OIC identity and null CLIENT_TO_PROVIDE fields', () => {
+  assert.equal(siteConfig.name, 'Gallery OIC');
   assert.equal(siteConfig.odiaScript, 'ପଟ୍ଟଚିତ୍ର');
   assert.equal(siteConfig.city, 'Bhubaneswar, Odisha, India');
   assert.equal(siteConfig.address, null);
@@ -105,7 +105,7 @@ test('pure formatting and helper functions behave accurately', () => {
 test('ArtGallery JSON-LD omits null fields and includes provided values', () => {
   const ld = buildArtGalleryJsonLd(siteConfig);
   assert.equal(ld['@type'], 'ArtGallery');
-  assert.equal(ld.name, 'Gallery OCI');
+  assert.equal(ld.name, 'Gallery OIC');
   assert.equal('telephone' in ld, false);
   assert.equal('email' in ld, false);
   assert.equal('openingHours' in ld, false);
@@ -178,7 +178,7 @@ test('VisualArtwork JSON-LD omits offers when price is null and includes offers 
   const priced = buildVisualArtworkJsonLd(
     { ...artworks[0], price: 48000, artist: 'Sample Artist' },
     siteConfig,
-    'https://galleryoci.example/artworks/shri-jagannath-trinity-scroll'
+    'https://galleryoic.example/artworks/shri-jagannath-trinity-scroll'
   );
   assert.equal('offers' in priced, true);
   assert.equal('creator' in priced, true);
@@ -212,7 +212,7 @@ test('journal helpers filter, resolve slugs, pick related posts, and build Artic
   const ldWithUrl = buildArticleJsonLd(
     { ...first, image: { ...first.image, src: 'https://example.com/pata.jpg' } },
     siteConfig,
-    'https://galleryoci.example/journal/what-is-patachitra'
+    'https://galleryoic.example/journal/what-is-patachitra'
   );
   assert.equal(ldWithUrl.image, 'https://example.com/pata.jpg');
   assert.ok(ldWithUrl.mainEntityOfPage);

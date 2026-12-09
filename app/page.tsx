@@ -7,6 +7,7 @@ import {
   buildArtGalleryJsonLd,
   getFeaturedArtworks,
 } from '@/src/lib/gallery';
+import { routeSeo } from '@/src/config/seo';
 import { HeroSection } from '@/src/components/sections/HeroSection';
 import { StatementSection } from '@/src/components/sections/StatementSection';
 import { FeaturedWorksSection } from '@/src/components/sections/FeaturedWorksSection';
@@ -16,27 +17,24 @@ import { CommissionsBand } from '@/src/components/sections/CommissionsBand';
 import { LatestJournalSection } from '@/src/components/sections/LatestJournalSection';
 import { VisitSection } from '@/src/components/sections/VisitSection';
 
-const HOME_TITLE = `${siteConfig.name} — Traditional Patachitra Gallery`;
-const HOME_DESCRIPTION = `${siteConfig.name} is a Bhubaneswar gallery of traditional Patachitra cloth paintings from Odisha, painted with natural and mineral pigments.`;
-
 export const metadata: Metadata = {
   title: {
-    absolute: HOME_TITLE,
+    absolute: routeSeo.home.title,
   },
-  description: HOME_DESCRIPTION,
+  description: routeSeo.home.description,
   alternates: {
-    canonical: '/',
+    canonical: routeSeo.home.canonical,
   },
   openGraph: {
-    title: HOME_TITLE,
-    description: HOME_DESCRIPTION,
+    title: routeSeo.home.title,
+    description: routeSeo.home.description,
     type: 'website',
-    url: '/',
+    url: routeSeo.home.canonical,
   },
   twitter: {
     card: 'summary_large_image',
-    title: HOME_TITLE,
-    description: HOME_DESCRIPTION,
+    title: routeSeo.home.title,
+    description: routeSeo.home.description,
   },
 };
 

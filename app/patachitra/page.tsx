@@ -3,6 +3,7 @@ import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
 import { siteConfig } from '@/src/config/site';
+import { routeSeo } from '@/src/config/seo';
 import { categories } from '@/src/data/categories';
 import { PataBorder } from '@/src/components/art/PataBorder';
 import { VisitSection } from '@/src/components/sections/VisitSection';
@@ -28,25 +29,22 @@ const PatachitraScrollUnroll = dynamic(
   }
 );
 
-const PATACHITRA_DESC =
-  'Discover Odisha’s cloth-based scroll painting tradition — how the cloth is prepared, natural pigments are made, and sacred themes are painted.';
-
 export const metadata: Metadata = {
-  title: 'The Art of Patachitra',
-  description: PATACHITRA_DESC,
+  title: routeSeo.patachitra.title,
+  description: routeSeo.patachitra.description,
   alternates: {
-    canonical: '/patachitra',
+    canonical: routeSeo.patachitra.canonical,
   },
   openGraph: {
-    title: `The Art of Patachitra | ${siteConfig.name}`,
-    description: PATACHITRA_DESC,
+    title: `${routeSeo.patachitra.title} | ${siteConfig.name}`,
+    description: routeSeo.patachitra.description,
     type: 'website',
-    url: '/patachitra',
+    url: routeSeo.patachitra.canonical,
   },
   twitter: {
     card: 'summary_large_image',
-    title: `The Art of Patachitra | ${siteConfig.name}`,
-    description: PATACHITRA_DESC,
+    title: `${routeSeo.patachitra.title} | ${siteConfig.name}`,
+    description: routeSeo.patachitra.description,
   },
 };
 

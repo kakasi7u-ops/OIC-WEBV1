@@ -64,6 +64,7 @@ export const enquirySchema = z
       ),
     enquiryType: z.enum(ENQUIRY_TYPES),
     artwork: z.string().trim().max(200).optional().default(''),
+    artworkSlugs: z.array(z.string().trim().min(1).max(120)).max(24).optional(),
     message: z.string().trim().max(2000).optional().default(''),
     consent: z.boolean().refine((val) => val === true, {
       message: 'Please confirm that we may contact you regarding this enquiry.',
@@ -112,6 +113,9 @@ export function composeEnquiryMessage(data: ValidatedEnquiry): string {
     `Enquiry for ${siteConfig.name}`,
     `Type: ${data.enquiryType}`,
     data.artwork ? `Artwork: ${data.artwork}` : null,
+    data.artworkSlugs && data.artworkSlugs.length > 0
+      ? `Shortlist slugs: ${data.artworkSlugs.join(', ')}`
+      : null,
     `Name: ${data.name}`,
     data.phone ? `Phone: ${data.phone}` : null,
     data.email ? `Email: ${data.email}` : null,
