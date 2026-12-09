@@ -27,25 +27,12 @@ export const metadata: Metadata = {
 
 export default function JournalPage() {
   return (
-    <>
-      <section className="pt-28 sm:pt-36 pb-20 sm:pb-28 bg-paper">
-        <div className="gallery-container">
-          <div className="max-w-[54ch] mb-12 lg:mb-16">
-            <p className="gallery-label text-ink-soft">Journal</p>
-            <h1 className="gallery-h1 mt-4 text-ink">
-              Notes on cloth, colour and collecting
-            </h1>
-            <p className="mt-5 text-ink-soft leading-[1.68]">
-              Short guides to Odisha’s scroll painting tradition, how each piece
-              is made, and how to choose a painting for your space.
-            </p>
-          </div>
-
-          <Suspense fallback={<JournalLoadingSkeleton />}>
-            <JournalIndex posts={posts} />
-          </Suspense>
-        </div>
-      </section>
-    </>
+    <section className="pt-28 sm:pt-36 pb-20 sm:pb-28 bg-paper">
+      <div className="gallery-container">
+        <Suspense fallback={<JournalLoadingSkeleton />}>
+          <JournalIndex posts={posts} />
+        </Suspense>
+      </div>
+    </section>
   );
 }

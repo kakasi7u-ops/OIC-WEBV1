@@ -4,13 +4,19 @@ import { useState } from 'react';
 import { ArrowUpRight, Check, Link2 } from 'lucide-react';
 import { siteConfig } from '@/src/config/site';
 import { buildWhatsAppUrl } from '@/src/lib/gallery';
+import { cn } from '@/lib/utils';
 
 interface JournalShareBarProps {
   title: string;
   slug: string;
+  variant?: 'inline' | 'rail';
 }
 
-export function JournalShareBar({ title, slug }: JournalShareBarProps) {
+export function JournalShareBar({
+  title,
+  slug,
+  variant = 'inline',
+}: JournalShareBarProps) {
   const [copied, setCopied] = useState(false);
 
   const canonicalUrl = siteConfig.siteUrl
@@ -26,7 +32,7 @@ export function JournalShareBar({ title, slug }: JournalShareBarProps) {
     try {
       await navigator.clipboard.writeText(shareUrl);
       setCopied(true);
-      window.setTimeout(() => setCopied(false), 2500);
+      window.setTimeout(() => setCopied(false), 2600);
     } catch {
       // Clipboard may be blocked in restricted contexts
     }
@@ -40,9 +46,64 @@ export function JournalShareBar({ title, slug }: JournalShareBarProps) {
       )
     : null;
 
+  if (variant === 'rail') {
+    return (
+      <div className="space-y-3 no-print">
+        <p className="gallery-label text-ink-soft">Share</p>
+
+        <div className="flex flex-col items-start gap-2">
+          <button
+            type="button"
+            onClick={handleCopyLink}
+            className="inline-flex items-center gap-2 min-h-[44px] w-full px-3.5 py-2 rounded-[2px] border border-hairline bg-paper text-xs font-medium uppercase tracking-[0.1em] text-ink hover:border-ink transition-colors cursor-pointer whitespace-nowrap"
+          >
+            {copied ? (
+              <>
+                <Check
+                  className="h-3.5 w-3.5 text-vermilion shrink-0"
+                  aria-hidden="true"
+                />
+                <span className="text-vermilion">Link copied</span>
+              </>
+            ) : (
+              <>
+                <Link2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <span>Copy link</span>
+              </>
+            )}
+          </button>
+
+          {whatsappShareUrl && (
+            <a
+              href={whatsappShareUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center justify-between gap-2 min-h-[44px] w-full px-3.5 py-2 rounded-[2px] border border-hairline bg-paper text-xs font-medium uppercase tracking-[0.1em] text-ink hover:border-vermilion hover:text-vermilion transition-colors whitespace-nowrap"
+            >
+              <span>WhatsApp</span>
+              <ArrowUpRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            </a>
+          )}
+        </div>
+
+        {/* Accessible toast confirmation */}
+        <div
+          role="status"
+          aria-live="polite"
+          className={cn(
+            'fixed bottom-6 right-6 z-50 rounded-[2px] border border-ink bg-ink text-paper px-4 py-2.5 text-xs tracking-[0.04em] shadow-sm transition-opacity duration-200 pointer-events-none',
+            copied ? 'opacity-100' : 'opacity-0'
+          )}
+        >
+          {copied ? 'Story link copied to clipboard' : ''}
+        </div>
+      </div>
+    );
+  }
+
   return (
-    <div className="flex flex-wrap items-center justify-between gap-4 border-y border-hairline py-5">
-      <p className="gallery-label text-ink-soft">Share this essay</p>
+    <div className="flex flex-wrap items-center justify-between gap-4 border-y border-hairline py-5 no-print">
+      <p className="gallery-label text-ink-soft">Share this story</p>
 
       <div className="flex flex-wrap items-center gap-3">
         <button
@@ -53,7 +114,7 @@ export function JournalShareBar({ title, slug }: JournalShareBarProps) {
           {copied ? (
             <>
               <Check className="h-4 w-4 text-vermilion" aria-hidden="true" />
-              <span>Link copied</span>
+              <span className="text-vermilion">Link copied</span>
             </>
           ) : (
             <>
@@ -76,9 +137,17 @@ export function JournalShareBar({ title, slug }: JournalShareBarProps) {
         )}
       </div>
 
-      <span className="sr-only" role="status" aria-live="polite">
-        {copied ? 'Essay link copied to clipboard.' : ''}
-      </span>
+      {/* Accessible toast confirmation */}
+      <div
+        role="status"
+        aria-live="polite"
+        className={cn(
+          'fixed bottom-6 left-1/2 -translate-x-1/2 z-50 rounded-[2px] border border-ink bg-ink text-paper px-4 py-2.5 text-xs tracking-[0.04em] transition-opacity duration-200 pointer-events-none',
+          copied ? 'opacity-100' : 'opacity-0'
+        )}
+      >
+        {copied ? 'Story link copied to clipboard' : ''}
+      </div>
     </div>
   );
 }

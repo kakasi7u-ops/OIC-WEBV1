@@ -16,11 +16,13 @@ import Lenis from 'lenis';
 interface ScrollControlContextValue {
   lockScroll: () => void;
   unlockScroll: () => void;
+  scrollToElement: (id: string, offset?: number) => void;
 }
 
 const ScrollControlContext = createContext<ScrollControlContextValue>({
   lockScroll: () => {},
   unlockScroll: () => {},
+  scrollToElement: () => {},
 });
 
 export function useScrollControl(): ScrollControlContextValue {
@@ -133,9 +135,26 @@ export function SmoothScrollProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
+  const scrollToElement = useCallback((id: string, offset = -96) => {
+    if (typeof document === 'undefined' || typeof window === 'undefined') return;
+    const target = document.getElementById(id);
+    if (!target) return;
+
+    if (lenisRef.current) {
+      lenisRef.current.scrollTo(target, { offset });
+    } else {
+      const top =
+        target.getBoundingClientRect().top + window.scrollY + offset;
+      window.scrollTo({
+        top: Math.max(0, top),
+        behavior: 'auto',
+      });
+    }
+  }, []);
+
   const value = useMemo(
-    () => ({ lockScroll, unlockScroll }),
-    [lockScroll, unlockScroll]
+    () => ({ lockScroll, unlockScroll, scrollToElement }),
+    [lockScroll, unlockScroll, scrollToElement]
   );
 
   return (

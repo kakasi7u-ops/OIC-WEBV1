@@ -10,6 +10,7 @@ import { EASE_GALLERY, STAGGER_TIGHT } from '@/src/lib/motion';
 import { useScrollControl } from '@/src/components/layout/SmoothScrollProvider';
 import { useShortlist } from '@/src/components/shortlist/ShortlistProvider';
 import { PRIMARY_NAV_ITEMS } from './NavLinks';
+import { CapsuleReadingProgress } from './CapsuleReadingProgress';
 import { cn } from '@/lib/utils';
 
 interface MobileSheetProps {
@@ -169,9 +170,17 @@ export function MobileSheet({
             style={{ borderRadius: open ? 25 : 996 }}
             className="pointer-events-none absolute inset-[3px] border border-hairline"
           />
+          <CapsuleReadingProgress
+            active={
+              !open &&
+              pathname.startsWith('/journal/') &&
+              pathname !== '/journal'
+            }
+            prefersReducedMotion={prefersReducedMotion}
+          />
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute top-[3px] left-1/2 -translate-x-1/2 -translate-y-1/2 h-[5px] w-[5px] rotate-45 bg-ochre"
+            className="pointer-events-none absolute top-[3px] left-1/2 -translate-x-1/2 -translate-y-1/2 z-30 h-[5px] w-[5px] rotate-45 bg-ochre"
           />
 
           {/* Top bar: Wordmark left + Menu/Close concentric capsule right */}

@@ -168,3 +168,32 @@ The following fields in `src/config/site.ts` and `src/data/*` are intentionally 
 - [ ] `src/data/artists.ts` — Artist profiles, villages, portraits, and bios (currently `[]`)
 - [ ] `src/data/posts.ts` — Final editorial essays & photography replacing sample entries
 - [ ] Email notification credentials (`RESEND_API_KEY` + `ENQUIRY_NOTIFY_TO` / `ENQUIRY_NOTIFY_FROM` in environment variables) for outbound email alerts on new PostgreSQL enquiries
+
+---
+
+## 11. Journal
+
+The `/journal` index and `/journal/[slug]` reader share a typed block model in `src/data/posts.ts` and pure helpers in `src/lib/journal.ts` (unit-tested in `src/lib/journal.test.ts`).
+
+### Block Types (`JournalBlock`)
+- `paragraph` — Standard body prose; the opening paragraph automatically styles its first 3–4 words as a tracked uppercase lead-in (no drop cap).
+- `heading` — `level: 2 | 3` with optional `id`; automatically indexed into the desktop left-rail TOC and mobile `"In this story"` dropdown.
+- `quote` — Italic Fraunces pull-quote with vermilion diamond ornament; `attribution: string | null` (hidden when `null`).
+- `image` — Wide archival-mat figure (`src: string | null`, `alt`, `w`, `h`, optional `caption`) that opens `ArtworkLightbox`.
+- `imagePair` — Two-up archival plates (`images: [JournalImageAsset, JournalImageAsset]`, shared `caption`), each opening `ArtworkLightbox`.
+- `artwork` — `"Artwork in focus"` callout by `slug` (strictly hidden if slug is missing) with View, Enquire (`EnquireSheet`), and `ShortlistButton`.
+- `list` — Unordered (ochre diamond markers) or `ordered: true` (`tabular-nums`).
+- `divider` — Centered `PataBorder` fragment.
+- `markdown` — Safe React parser for legacy/CMS paragraphs, `##`/`###` headings, lists, `*em*`, `**strong**`, and `[label](url)` links.
+
+### Adding a Post
+1. Add an entry to `posts` in `src/data/posts.ts` with `slug`, `title`, `dek`, `category` (`'Tradition' | 'Craft' | 'Collecting'`), `publishedAt` (ISO string or `null`), `author` (`string | null`), `heroImage`, `blocks[]`, and `artworkSlugs[]`.
+2. Reading time (`computePostReadingTime`), TOC headings (`extractPostHeadings`), lightbox order (`collectPostLightboxImages`), `"From the gallery"` picks, and `Article` JSON-LD update automatically. Leave unknown dates/authors `null` so they stay hidden.
+
+### Journal Components
+- `src/components/journal/JournalIndex.tsx` — Editorial masthead, URL-synced sticky filter/search/view bar (`?category=&q=&view=`), asymmetric featured story, adaptive `Grid` / `Index` archive (with desktop fine-pointer hover preview), empty state, and `"Load more stories"` pagination.
+- `src/components/journal/JournalArticleView.tsx` — 3-column reading layout (`200px` sticky TOC scrollspy · `66ch` reading column · `180px` share rail), dynamic `JournalBlockRenderer` + `ArtworkLightbox`, print-only URL footer, `"From the gallery"`, `"Continue reading"` prev/next links, and closing `"Interested in this theme?"` enquiry CTA.
+- `src/components/journal/JournalBlockRenderer.tsx` *(dynamically imported)* — Renders all 9 block types with zero animation inside the prose column except subtle opacity image reveals.
+- `src/components/journal/JournalShareBar.tsx` — Copy-link (with accessible status toast) and conditional WhatsApp share (`inline` and `rail` variants).
+- `src/components/nav/CapsuleReadingProgress.tsx` — Traces the floating capsule's inner hairline in vermilion via `useScroll()` on `/journal/[slug]` (2px top-bar fallback under `prefers-reduced-motion`).
+- `app/journal/error.tsx` — Editorial error boundary for `/journal`.

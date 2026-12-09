@@ -19,6 +19,7 @@ import { useShortlist } from '@/src/components/shortlist/ShortlistProvider';
 import { NavLinks } from './NavLinks';
 import { ArtworksPanel } from './ArtworksPanel';
 import { MobileSheet } from './MobileSheet';
+import { CapsuleReadingProgress } from './CapsuleReadingProgress';
 import { cn } from '@/lib/utils';
 
 export function Nav() {
@@ -227,9 +228,15 @@ export function Nav() {
             aria-hidden="true"
             className="pointer-events-none absolute inset-[3px] rounded-full border border-hairline"
           />
+          <CapsuleReadingProgress
+            active={
+              pathname.startsWith('/journal/') && pathname !== '/journal'
+            }
+            prefersReducedMotion={prefersReducedMotion}
+          />
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute top-[3px] left-1/2 -translate-x-1/2 -translate-y-1/2 h-[5px] w-[5px] rotate-45 bg-ochre"
+            className="pointer-events-none absolute top-[3px] left-1/2 -translate-x-1/2 -translate-y-1/2 z-30 h-[5px] w-[5px] rotate-45 bg-ochre"
           />
 
           {/* Three balanced zones: Wordmark left, Links centered, Concentric Enquire capsule right */}
